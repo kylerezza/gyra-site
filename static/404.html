@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed · gyra</title>
+<meta name="claude:search" content="Not-found page for gyra, a one-person iOS studio. A night field with two glowing eyes in the grass and a wide black headline saying you missed, with links back home, to the apps and to the pounce game.">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.nf{min-height:100svh;display:grid;align-content:center;padding:120px max(5vw,18px) 60px;color:var(--bone);position:relative;z-index:1}
+.nf h1{font-size:clamp(56px,10vw,168px);max-width:10ch}
+.nf p{font-size:clamp(18px,1.6vw,22px);max-width:36ch;margin:20px 0 28px}
+.nf .row{display:flex;flex-wrap:wrap;gap:12px}
+.nf .btn.eye{background:var(--eye);color:var(--ink)}
+.watch{position:fixed;right:18%;bottom:24%;z-index:1;display:flex;gap:16px}
+.watch i{width:28px;height:18px;border-radius:50%;background:radial-gradient(circle,#fbf1dc 0 25%,var(--eye) 26% 55%,#9bc21a 56%);box-shadow:0 0 26px 6px rgba(217,255,59,.35);animation:blink 6s infinite}
+.watch i::after{content:"";display:block;width:30%;height:84%;margin:8% auto;border-radius:50%;background:#1d2a00}
+</style>
+</head>
+<body>
+<div class="stage" aria-hidden="true" style="background:linear-gradient(to top,#16110f 0 34%,#1c1450 34% 44%,#16123e 44% 60%,#120f30 60%)"><canvas id="field"></canvas></div>
+<header class="nav">
+  <a class="mark" href="/index.html" aria-label="gyra home"><i></i>gyra</a>
+  <a class="l" href="/index.html#apps">Apps</a>
+  <a class="l" href="/play/index.html">Play</a>
+  <a class="l" href="/index.html#hello">Hello</a>
+</header>
+<main class="nf">
+  <h1 class="disp">You missed. She wouldn't.</h1>
+  <p>This page isn't here. Six times in ten, she'd have found it anyway.</p>
+  <div class="row"><a class="btn bone" href="/index.html">Back home</a><a class="btn ghost" href="/index.html#apps">See the apps</a><a class="btn eye" href="/play/index.html">Practise your pounce</a></div>
+</main>
+<div class="watch" aria-hidden="true"><i></i><i></i></div>
+<script type="module">
+import { createField } from '/assets/field.js';
+const f = createField(document.getElementById('field'), { onFirstFrame: () => document.querySelector('.stage').classList.add('live') });
+if (f) f.jump(.92);
+</script>
+<script>{let y=scrollY,n=document.querySelector(".nav");addEventListener("scroll",()=>{const d=scrollY-y;if(Math.abs(d)>6){n.classList.toggle("nav-hide",d>0&&scrollY>120);y=scrollY}},{passive:true})}</script>
+</body>
+</html>

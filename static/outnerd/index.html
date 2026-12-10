@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outnerd · gyra</title>
+<meta name="claude:search" content="App page for Outnerd, a 1v1 trivia duel game for iPhone by gyra, a one-person iOS studio: seven questions, one 70-second clock, rivals who are recorded runs, friend leagues and league packs. A bold blue printed page with a tappable iPhone mock-up of a duel, an App Store button and links to support, privacy policy, community rules and terms.">
+<meta name="description" content="Outnerd: a 1v1 trivia duel for iPhone, by gyra. Seven questions, one 70-second clock, the same deck for you and your rival.">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563c9'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Arial Black,Arial' font-weight='900' font-size='19' fill='white'%3EO%3C/text%3E%3C/svg%3E">
+<style>
+.ohero{background:var(--blue);color:var(--bone);padding:clamp(120px,14vw,170px) max(5vw,18px) 0;overflow:hidden;position:relative}
+.ohero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px 4vw;align-items:end}
+.ohero h1{font-size:clamp(64px,8.4vw,148px)}
+.ohero .lede{max-width:32ch}
+.ohero .copy{padding-bottom:clamp(60px,8vw,110px)}
+.ohero .crumb a{color:inherit}
+.store{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 24px 0 18px;border-radius:16px;background:var(--bone);color:var(--ink);text-decoration:none;font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--ink);transition:transform .42s var(--ease);margin-top:26px}
+.store:hover{transform:translateY(-2px)}
+.store svg{width:24px;height:24px}
+.store small{display:block;font-size:12px;font-weight:600;opacity:.7;line-height:1}
+.minor{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:20px;font-weight:700;font-size:15px}
+.minor a{text-underline-offset:4px;padding:8px 0}
+.stagey{position:relative;height:clamp(460px,50vw,620px)}
+.ohero .phone{position:absolute;left:50%;bottom:-44px;width:clamp(240px,23vw,310px);transform:translateX(-50%) rotate(5deg);margin:0}
+.ohero .scr{font-size:14px;padding:44px 16px 18px}
+.ohero .scr::before{width:86px;height:24px;top:11px}
+.ohero .duelbar b{font-size:30px}.ohero .ring{width:74px;height:74px}.ohero .ring span{font-size:24px}
+.ohero .q{font-size:17px}.ohero .qn{font-size:12px}
+.ohero .ans button{all:unset;cursor:pointer;display:block;min-height:22px;padding:11px 14px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px rgba(22,17,15,.12);font-weight:700;font-size:14px;transition:transform .16s var(--ease)}
+.ohero .ans button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ohero .ans button.ok{background:var(--blue);color:#fff;box-shadow:none}
+.ohero .ans button.no{background:var(--sand);color:#fff;box-shadow:none}
+.ohero .ans button:active{transform:scale(.97)}
+.tapnote{position:absolute;left:-4%;top:14%;z-index:2;font-weight:800;font-size:14px;background:var(--bone);color:var(--ink);padding:8px 12px;border-radius:12px 12px 12px 3px;box-shadow:0 2px 0 var(--ink)}
+.sil{position:absolute;left:4%;bottom:0;width:clamp(70px,7vw,96px)}
+.feat .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:clamp(30px,4vw,56px)}
+.card{border-radius:26px;padding:28px;background:var(--gold)}
+.card:nth-child(2){background:var(--sand);color:var(--ink)}.card:nth-child(3){background:var(--blue);color:var(--bone)}
+.card b{font-weight:900;font-stretch:125%;font-size:clamp(56px,6vw,92px);line-height:.85;letter-spacing:-.04em;display:block}
+.card p{margin:14px 0 0;font-size:17px;max-width:30ch}
+.leag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 5vw;align-items:center}
+.tiers{display:flex;flex-wrap:wrap;gap:10px}
+.tiers span{font-weight:900;font-stretch:125%;font-size:clamp(22px,2.4vw,32px);letter-spacing:-.02em;padding:10px 18px;border-radius:14px;background:#2a2320}
+.tiers span:first-child{background:#9a5a2c}.tiers span:last-child{background:var(--eye);color:var(--ink)}
+.code{display:inline-flex;gap:6px;margin-top:10px}.code i{font-style:normal;font-weight:900;font-stretch:125%;font-size:30px;width:46px;height:58px;display:grid;place-items:center;border-radius:12px;background:var(--bone);color:var(--ink)}
+.help .links2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}
+.help .links2 a{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:130px;padding:20px;border-radius:22px;background:var(--ink);color:var(--bone);text-decoration:none;font-weight:800;font-size:19px;transition:transform .42s var(--ease)}
+.help .links2 a:hover{transform:translateY(-3px) rotate(-1deg)}
+.help .links2 a small{font-weight:600;font-size:14px;opacity:.75}
+@media(max-width:860px){.ohero .wrap,.leag{grid-template-columns:minmax(0,1fr)}.feat .grid{grid-template-columns:minmax(0,1fr)}.help .links2{grid-template-columns:repeat(2,minmax(0,1fr))}.stagey{height:500px}.tapnote{top:2%}}
+</style>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="mark" href="../index.html" aria-label="gyra home"><i></i>gyra</a>
+  <a class="l" href="../index.html#apps" aria-current="page">Apps</a>
+  <a class="l" href="../index.html#built"><span class="lg">How it's built</span><span class="sm">Built</span></a>
+  <a class="l" href="../play/index.html">Play</a>
+  <a class="l" href="../index.html#hello">Hello</a>
+</header>
+<main id="main">
+<section class="ohero" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="copy">
+      <p class="crumb"><a href="../index.html">gyra</a> / <a href="../index.html#apps">Apps</a> / <span aria-current="page">Outnerd</span></p>
+      <h1 class="disp rv" id="h1">Outnerd</h1>
+      <p class="lede rv">A 1v1 trivia duel for iPhone. Seven questions, one 70-second clock, the same deck for you and your rival.</p>
+      <a class="store rv" href="https://apps.apple.com/app/id6832088052"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2.1-3.7 2.2-3.8-1.2-1.7-3-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.9 5.1c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.4-.6 3.1-1.5z"/></svg><span><small>Download on the</small>App Store</span></a>
+      <div class="minor rv"><a href="support/index.html">Support</a><a href="privacy/index.html">Privacy policy</a><a href="rules/index.html">Community rules</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of use</a></div>
+    </div>
+    <div class="stagey">
+      <p class="tapnote" aria-hidden="true">Go on, answer it.</p>
+      <div class="phone" role="group" aria-label="A sample Outnerd question to try">
+        <div class="scr">
+          <div class="duelbar"><span>You<b id="ys">2</b></span><span class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(22,17,15,.1)" stroke-width="7"/><circle id="arc" cx="40" cy="40" r="34" fill="none" stroke="#2563c9" stroke-width="7" stroke-linecap="round" stroke-dasharray="213.6"/></svg><span id="secs">70</span></span><span style="text-align:right">Rival<b>1</b></span></div>
+          <p class="qn">Question 3 of 7</p>
+          <p class="q">Which wild cat lands about six hunts in ten?</p>
+          <div class="ans" id="ans"><button type="button">Lion</button><button type="button" data-ok>Black-footed cat</button><button type="button">Cheetah</button><button type="button">Leopard</button></div>
+          <p id="said" class="vh" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper feat" style="border-radius:0" aria-labelledby="fH">
+  <div class="wrap">
+    <p class="kicker rv">How a duel works</p>
+    <h2 class="disp rv" id="fH">Right answers score. Fast ones score more.</h2>
+    <div class="grid">
+      <div class="card rv"><b>7</b><p>Questions per duel, the same deck for you and your rival.</p></div>
+      <div class="card rv"><b>70s</b><p>One clock for the whole duel. You're racing in seconds, not just points.</p></div>
+      <div class="card rv"><b>1v1</b><p>Every rival is a recorded run: a friend's, a league-mate's, another player's, or a pacer built to match your level.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="paper ink" aria-labelledby="lH">
+  <div class="wrap leag">
+    <div>
+      <p class="kicker rv">Leagues</p>
+      <h2 class="disp rv" id="lH">Bring your crew.</h2>
+      <p class="lede rv">Start a league with your friends and share its code. Race themed league packs, and climb from Bronze to Legend.</p>
+      <div class="code rv" role="img" aria-label="An example six-character league code"><i>K</i><i>7</i><i>P</i><i>W</i><i>Q</i><i>3</i></div>
+    </div>
+    <div class="tiers rv"><span>Bronze</span><span aria-hidden="true">…</span><span>Legend</span></div>
+  </div>
+</section>
+
+<section class="paper help" style="border-radius:0" aria-labelledby="hH">
+  <div class="wrap">
+    <p class="kicker rv">Help and policies</p>
+    <h2 class="disp rv" id="hH">Need a hand?</h2>
+    <div class="links2">
+      <a class="rv" href="support/index.html">Support<small>Accounts, duels, leagues, Pro</small></a>
+      <a class="rv" href="privacy/index.html">Privacy policy<small>What's collected and why</small></a>
+      <a class="rv" href="rules/index.html">Community rules<small>Play fair, keep it friendly</small></a>
+      <a class="rv" href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of use<small>Apple's standard licence</small></a>
+    </div>
+    <p class="lede rv">Curious how it was made? <a href="../index.html#built">Read how Outnerd was built</a>.</p>
+  </div>
+</section>
+</main>
+<footer class="foot-s">
+  <nav aria-label="Footer">
+    <div><a href="../index.html#apps">Apps</a><a href="index.html">Outnerd</a><a href="../play/index.html">Play</a><a href="../support/index.html">Support</a><a href="../privacy/index.html">Privacy</a><a href="../terms/index.html">Terms</a></div>
+    <small>© 2026 gyra. Named for the black-footed cat, the "anthill tiger".</small>
+  </nav>
+</footer>
+<script>
+{
+document.documentElement.classList.add('js');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }));
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+const secs = document.getElementById('secs'), arc = document.getElementById('arc'); let s = 70;
+setInterval(() => { s = s <= 0 ? 70 : s - 1; secs.textContent = s; arc.style.strokeDashoffset = 213.6 * (1 - s / 70) }, RM ? 3000 : 1000);
+const said = document.getElementById('said');
+document.getElementById('ans').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const ok = b.hasAttribute('data-ok');
+  [...b.parentNode.children].forEach(x => x.classList.remove('ok', 'no')); b.classList.add(ok ? 'ok' : 'no');
+  document.getElementById('ys').textContent = ok ? '3' : '2'; said.textContent = ok ? 'Correct. The black-footed cat.' : 'Not quite. Try another.' });
+}
+</script>
+<script>{let y=scrollY,n=document.querySelector(".nav");addEventListener("scroll",()=>{const d=scrollY-y;if(Math.abs(d)>6){n.classList.toggle("nav-hide",d>0&&scrollY>120);y=scrollY}},{passive:true})}</script>
+</body>
+</html>
