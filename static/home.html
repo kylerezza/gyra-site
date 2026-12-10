@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gyra · a one-person iOS studio</title>
-<meta name="claude:search" content="Home page of gyra, a one-person iOS studio that designs, builds and runs its own iPhone apps and games, starting with Outnerd, a 1v1 trivia duel. A live screen-printed Kalahari grass field at sunset turns to night as you scroll, with a small black-footed cat silhouette in front of the sun and glowing eyes in the dark. Includes the apps, a build story for Outnerd, a colophon and contact.">
-<meta name="description" content="gyra is a one-person iOS studio. Design, code and backend, built solo. Now playing: Outnerd, 1v1 trivia duels for iPhone.">
+<meta name="description" content="gyra is a one-person iOS studio with three apps on the App Store: Outnerd, Stitchwell and Vuxa. Designed, built and run solo.">
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316110f'/%3E%3Cellipse cx='11' cy='16' rx='3.6' ry='2.6' fill='%23d9ff3b'/%3E%3Cellipse cx='21' cy='16' rx='3.6' ry='2.6' fill='%23d9ff3b'/%3E%3C/svg%3E">
@@ -24,14 +23,14 @@
 <main id="main">
 <section class="hero" aria-labelledby="h1">
   <div>
-    <p class="who rv"><b>gyra is a one-person iOS studio.</b> Design, code and backend, built solo. Named for the black-footed cat.</p>
+    <p class="who rv"><b>gyra is a one-person iOS studio.</b> Three apps on the App Store, each designed, built and run solo. Named for the black-footed cat.</p>
     <h1 class="disp rv" id="h1">Weighs a bag of sugar. Out‑hunts a lion.</h1>
     <div class="ctas rv"><a class="btn" href="#apps">See the apps <span aria-hidden="true">↓</span></a><a class="btn bone" href="play/index.html">Can you out&#8209;hunt her?</a></div>
   </div>
   <div></div>
-  <a class="now rv" href="outnerd/index.html">
-    <span class="ico" style="--c:#2563c9"><span aria-hidden="true">O</span><img src="outnerd/icon.png" alt="" width="58" height="58" onerror="this.remove()"></span>
-    <span><small>Now playing</small><b>Outnerd</b><span>1v1 trivia duels for iPhone. Seven questions, one 70-second clock.</span></span>
+  <a class="now rv" href="#apps" aria-label="Three apps on the App Store: Outnerd, Stitchwell and Vuxa. See the apps.">
+    <span class="icos" aria-hidden="true"><img src="outnerd/icon-256.webp" alt="" width="52" height="52"><img src="stitchwell/icon-256.webp" alt="" width="52" height="52"><img src="vuxa/icon-256.webp" alt="" width="52" height="52"></span>
+    <span><small>Live on the App Store</small><b>Three apps, one maker</b><span>Outnerd, Stitchwell and Vuxa.</span></span>
   </a>
 </section>
 
@@ -39,34 +38,48 @@
   <div class="wrap">
     <p class="kicker rv">The apps</p>
     <h2 class="disp rv" id="appsH">Few targets. Each one landed.</h2>
-    <p class="lede rv">Everything here is designed, built and run by one person. One app is out; more are on the way.</p>
-    <div class="apps-grid">
-      <!-- A live app. Copy this article to add the next one. -->
-      <article class="app-hero rv" style="--c:#2563c9" aria-labelledby="oH">
-        <div>
-          <span class="ico"><span aria-hidden="true">O</span><img src="outnerd/icon.png" alt="" width="72" height="72" onerror="this.remove()"></span>
-          <h3 id="oH"><a href="outnerd/index.html">Outnerd</a></h3>
-          <p class="kind">Game · iPhone · Live on the App Store · Free, with Outnerd Pro</p>
-          <p>1v1 trivia duels. Seven questions, one 70-second clock, the same deck for you and your rival. Right answers score; fast answers score more.</p>
-          <ul class="facts"><li>Rivals are recorded runs</li><li>Friend leagues</li><li>Bronze to Legend</li></ul>
+    <p class="lede rv">Three apps live on the App Store, each one designed, built and run by one person. More are in the grass.</p>
+    <div class="apps3">
+      <!-- One card per live app. Copy an <article> to add the next one (icon-256.webp, shot-1/2.webp in static/<slug>/). -->
+      <article class="app rv" style="--c:#2563c9" aria-labelledby="outnerdH">
+        <div class="shots" aria-hidden="false">
+          <img src="outnerd/shot-1.webp" alt="Outnerd screenshot: 1v1 trivia, one winner" width="440" height="956" loading="lazy" decoding="async">
+          <img src="outnerd/shot-2.webp" alt="Outnerd screenshot: your crew's own league" width="440" height="956" loading="lazy" decoding="async">
+        </div>
+        <div class="app-body">
+          <img class="app-icon" src="outnerd/icon-256.webp" alt="" width="72" height="72" loading="lazy">
+          <h3 id="outnerdH">Outnerd</h3>
+          <p class="kind">Trivia game · iPhone<br>On the App Store since December 2026</p>
+          <p>1v1 trivia duels. Seven questions, one 70-second clock, the same deck for you and your rival. Climb from Bronze to Legend or start a league with your crew.</p>
           <div class="links"><a class="store" href="https://apps.apple.com/app/id6832088052">App Store ↗</a><a href="outnerd/index.html">About</a><a href="#built">How it's built</a><a href="outnerd/support/index.html">Support</a><a href="outnerd/privacy/index.html">Privacy</a></div>
         </div>
-        <div class="phone" role="group" aria-label="Try a sample Outnerd question"><div class="scr">
-          <div class="duelbar"><span>You<b id="hYou">2</b></span><span class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(22,17,15,.1)" stroke-width="8"/><circle id="arc" cx="40" cy="40" r="34" fill="none" stroke="#2563c9" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6"/></svg><span id="secs">70</span></span><span style="text-align:right">Rival<b>1</b></span></div>
-          <p class="qn">Question 3 of 7</p><p class="q">Which wild cat lands about six hunts in ten?</p>
-          <div class="ans" id="hAns"><button type="button">Lion</button><button type="button" data-ok>Black-footed cat</button><button type="button">Cheetah</button><button type="button">Leopard</button></div><p class="hnote" id="hNote" aria-live="polite">Tap an answer.</p>
-        </div></div>
       </article>
-      <div class="dev">
-        <!-- In-development apps: give one a name and its own card when it's ready to announce. -->
-        <article class="devc rv" aria-labelledby="devH">
-          <div class="top"><span id="devH">Three more in the grass</span><span class="eyes" aria-hidden="true"><i></i><i></i></span></div>
-          <p class="devp">Unannounced apps, each at its own stage of the hunt. Names come out at the pounce.</p>
-          <ol class="track" aria-label="App one, stage: crouch"><li class="done">Spotted</li><li class="done">Stalking</li><li class="cur">Crouch</li><li>Pounce</li></ol>
-          <ol class="track" aria-label="App two, stage: stalking"><li class="done">Spotted</li><li class="cur">Stalking</li><li>Crouch</li><li>Pounce</li></ol>
-          <ol class="track" aria-label="App three, stage: spotted"><li class="cur">Spotted</li><li>Stalking</li><li>Crouch</li><li>Pounce</li></ol>
-        </article>
-      </div>
+      <article class="app rv" style="--c:#9a3b48" aria-labelledby="stitchwellH">
+        <div class="shots" aria-hidden="false">
+          <img src="stitchwell/shot-1.webp" alt="Stitchwell screenshot: real cross stitch on your phone" width="440" height="956" loading="lazy" decoding="async">
+          <img src="stitchwell/shot-2.webp" alt="Stitchwell screenshot: fill your wall with finished hoops" width="440" height="956" loading="lazy" decoding="async">
+        </div>
+        <div class="app-body">
+          <img class="app-icon" src="stitchwell/icon-256.webp" alt="" width="72" height="72" loading="lazy">
+          <h3 id="stitchwellH">Stitchwell</h3>
+          <p class="kind">Cross stitch game · iPhone and iPad<br>On the App Store since November 2026</p>
+          <p>Cross stitch that feels like real thread: your favourite photo in a wooden hoop, a new picture every day, and no timers.</p>
+          <div class="links"><a class="store" href="https://apps.apple.com/app/id6834041120">App Store ↗</a><a href="stitchwell/index.html">About</a><a href="stitchwell/support/index.html">Support</a><a href="stitchwell/privacy/index.html">Privacy</a></div>
+        </div>
+      </article>
+      <article class="app rv" style="--c:#e8743b" aria-labelledby="vuxaH">
+        <div class="shots" aria-hidden="false">
+          <img src="vuxa/shot-1.webp" alt="Vuxa screenshot: friends join without the app" width="440" height="956" loading="lazy" decoding="async">
+          <img src="vuxa/shot-2.webp" alt="Vuxa screenshot: see who knew it" width="440" height="956" loading="lazy" decoding="async">
+        </div>
+        <div class="app-body">
+          <img class="app-icon" src="vuxa/icon-256.webp" alt="" width="72" height="72" loading="lazy">
+          <h3 id="vuxaH">Vuxa</h3>
+          <p class="kind">Party trivia · iPhone and iPad<br>On the App Store since July 2026</p>
+          <p>Turn any hangout into a live quiz party. Friends join from any browser with a link or QR code, no download needed.</p>
+          <div class="links"><a class="store" href="https://apps.apple.com/app/id6760774335">App Store ↗</a><a href="https://joinvuxa.com">joinvuxa.com ↗</a><a href="https://joinvuxa.com/support">Support</a><a href="https://joinvuxa.com/privacy">Privacy</a></div>
+        </div>
+      </article>
     </div>
   </div>
 </section>
