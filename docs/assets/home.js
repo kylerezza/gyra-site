@@ -1,6 +1,7 @@
 /* gyra home: scroll is nightfall. No libraries. */
 import { createField } from './field.js';
 import { SIT } from './sil.js';
+import { mountGame } from './game.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -13,16 +14,18 @@ $$('.rv').forEach(el => io.observe(el));
 
 /* the field */
 const stage = $('.stage'), canvas = $('#field');
-const field = createField(canvas, { lookY: 3.2, onFirstFrame: () => stage.classList.add('live') });
+const ss = t => t * t * (3 - 2 * t), win = (p, a, b, fade) => ss(clamp((p - a) / fade)) * (1 - ss(clamp((p - b) / fade)));
+const field = createField(canvas, { lookY: 3.2, onFirstFrame: () => stage.classList.add('live'),
+  // camera tilt: look up for the stars and the moon, then back down into the grass to find her
+  up: p => ss(clamp((p - .45) / .08)) * (1 - ss(clamp((p - .6) / .06)) * .85) });
 if (field) {
-  const n = $('#cBlades'); if (n) n.textContent = field.max.toLocaleString('en-US');
-
-  /* scroll -> time of day, anchored to the page's windows */
+  /* scroll -> time of day and weather, anchored to the page */
   let anchors = [];
   const measure = () => {
-    const vh = innerHeight, top = el => el.getBoundingClientRect().top + scrollY;
-    const hero = $('.hero'), night = $('.nightfall'), end = document.documentElement.scrollHeight - vh;
-    anchors = [[0, 0], [hero.offsetHeight, .16], [top(night) - vh * .2, .6], [top(night) + night.offsetHeight - vh, .86], [end, 1]];
+    const vh = innerHeight, top = el => el.getBoundingClientRect().top + scrollY, B = k => $(`.beat[data-beat=${k}]`);
+    const game = $('#play'), end = document.documentElement.scrollHeight - vh;
+    anchors = [[0, 0], [$('.hero').offsetHeight, .12], [top(B('wind')) - vh * .6, .17], [top(B('storm')) - vh * .4, .32], [top(B('clear')) - vh * .4, .47],
+      [top(B('eyes')) - vh * .4, .62], [top(B('pounce')) - vh * .2, .8], [top(game) - vh * .3, .93], [top(game), 1], [end, 1]];
   };
   const progress = y => { for (let i = 0; i < anchors.length - 1; i++) { const [y0, p0] = anchors[i], [y1, p1] = anchors[i + 1]; if (y <= y1) return lerp(p0, p1, clamp((y - y0) / Math.max(1, y1 - y0))) } return 1 };
   measure(); addEventListener('resize', measure); new ResizeObserver(measure).observe(document.body);
@@ -30,15 +33,57 @@ if (field) {
 
   /* only draw while a window onto the field is on screen */
   const vis = new Set(); const wio = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? vis.add(e.target) : vis.delete(e.target)); field.setActive(vis.size > 0) }, { rootMargin: '10% 0px' });
-  ['.hero', '.nightfall', '.foot'].forEach(s => wio.observe($(s)));
+  ['.hero', '.journey', '.game', '.foot'].forEach(s => wio.observe($(s)));
 
-  /* her: a small silhouette sitting in front of the sun, in the world, so the grass hides her feet */
+  /* her silhouette in front of the sun */
   const D = 9, Hc = 1.5;
-  const cat = field.sprite(SIT({ w: 520, whisk: '#fbf1dc' }), [0, .3, 0], [Hc * 731 / 966, Hc]);
-  field.onFrame(st => {
-    const s = field.sunDir, l = Math.hypot(s[0], s[2]) || 1;           // keep her in front of the sun, even after a rotate
-    cat.pos = [s[0] / l * D, .3, 6 + s[2] / l * D];
-    cat.a = 1 - clamp((st.pc - .1) / .05);                              // she drops into the grass as the sun goes
+  const sil = field.sprite(SIT({ w: 520, whisk: '#fbf1dc' }), [0, .3, 0], [Hc * 731 / 966, Hc]);
+
+  /* her at night, in the grass: crouched, sitting, then the pounce. Lit by your torch; her eyes shine back. */
+  const stalk = field.sprite('assets/cats/gyra-stalk.webp', [0, 0, 0], [.74, .64], { lit: true, clip: true, eyes: [.322, .618, .51, .618] });
+  const sitc = field.sprite('assets/cats/gyra-sit.webp', [0, 0, 0], [.66, 1.05], { lit: true, clip: true, eyes: [.594, .198, .814, .198] });
+  const leapc = field.sprite('assets/cats/gyra-leap.webp', [0, 0, 0], [1.2, .59], { lit: true, clip: true });
+  [stalk, sitc, leapc].forEach(c => c.a = 0);
+  const glows = [0, 1].map(() => { const g = document.createElement('i'); g.className = 'eyeshine'; g.setAttribute('aria-hidden', 'true'); stage.appendChild(g); return g });
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  let tx = innerWidth * .7, ty = innerHeight * .7, lx = tx, ly = ty, lastMove = -9, nextBolt = 3;
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) { tx = e.clientX; ty = e.clientY; lastMove = field.state.t } }, { passive: true });
+  addEventListener('pointerdown', e => { tx = e.clientX; ty = e.clientY; lastMove = field.state.t;
+    const st = field.state; if (!RM && (st.rain > .25 || st.cloud > .55) && !e.target.closest('a,button,input,label,.app,.game')) field.strike(e.clientX / innerWidth * 2 - 1) }, { passive: true });
+
+  field.onFrame((st, K, dt) => {
+    const p = st.pc, portrait = innerWidth < innerHeight;
+    // the sun cat
+    const sd = field.sunDir, l = Math.hypot(sd[0], sd[2]) || 1;
+    sil.pos = [sd[0] / l * D, .3, 6 + sd[2] / l * D]; sil.a = 1 - clamp((p - .1) / .05);
+    // weather
+    st.cloud = win(p, .17, .47, .09) * .92; st.rain = win(p, .33, .45, .04); st.wind = 1 + st.cloud * 1.4 + st.rain * .6;
+    st.meteor = win(p, .5, .61, .03); st.amb = [.2, .19, .33];
+    if (!RM && st.rain > .6 && st.t > nextBolt) { field.strike(Math.random() * 1.4 - .7); nextBolt = st.t + 2.6 + Math.random() * 3 }
+    // torch
+    const tw = win(p, .62, .9, .025);
+    if (!fine && st.t - lastMove > 2.5) { tx = innerWidth * (.62 + Math.sin(st.t * .5) * .22); ty = innerHeight * (.68 + Math.sin(st.t * .8) * .1) }
+    lx += (tx - lx) * (RM ? 1 : .18); ly += (ty - ly) * (RM ? 1 : .18);
+    st.torch = [lx, ly, (portrait ? 120 : 160), tw];
+    // her staging
+    const eyeZ = 6 - p * 9, qe = clamp((p - .62) / .18), qp = clamp((p - .8) / .13);
+    const x = portrait ? .25 : 1.05, z = eyeZ - lerp(4.6, 3.7, qe);
+    stalk.a = p > .6 && qe < .62 ? 1 : 0; sitc.a = qe >= .62 && qp <= 0 ? 1 : 0; leapc.a = qp > 0 && qp < .97 ? 1 : 0;
+    stalk.pos = [x, lerp(-.2, 0, ss(clamp((qe - .25) / .3))), z];
+    sitc.pos = [x, lerp(-.35, 0, ss(clamp((qe - .62) / .16))), z];
+    const arc = Math.sin(Math.PI * qp);
+    leapc.pos = [x + qp * (portrait ? 1.6 : 2.8), .05 + arc * .8, z - qp * .6]; leapc.rot = lerp(.38, -.42, qp);
+    // eyeshine: always a little, more when the light finds her
+    const C = st.cam, show = stalk.a ? stalk : sitc.a ? sitc : null;
+    glows.forEach((g, i) => {
+      if (!show || !C || RM && false) { g.style.opacity = 0; return }
+      const u = show.eyes[i * 2], v = show.eyes[i * 2 + 1], [w, h] = show.size;
+      const wx = show.pos[0] + C.R[0] * (u - .5) * w, wy = show.pos[1] + (1 - v) * h, wz = show.pos[2] + C.R[2] * (u - .5) * w;
+      const sp = field.project(wx, wy, wz); const near = clamp(1 - Math.hypot(sp.x - lx, sp.y - ly) / 220) * tw;
+      const k = (wy > .02 && !sp.behind ? 1 : 0) * clamp((p - .6) / .03) * (.55 + .45 * near);
+      show.eyeK = k; const d = Math.hypot(wx - C.eye[0], wz - C.eye[2]), sz = clamp(4 / d, .5, 1.6);
+      g.style.opacity = k.toFixed(2); g.style.transform = `translate(${sp.x.toFixed(1)}px,${sp.y.toFixed(1)}px) scale(${(sz * (.8 + near * .7)).toFixed(2)})`;
+    });
     birds(st);
   });
 
@@ -52,7 +97,7 @@ if (field) {
     flock.style.opacity = dusk ? 1 : 0; if (!dusk || !sun) return;
     if (st.t > nextPass && fx < -250) { fx = -220; fy = sun.y - innerHeight * (.18 + Math.random() * .12); scatter = 0; B.forEach(b => b.vy = 0) }
     if (fx > -250) {
-      fx += (1.1 + scatter * 3) * (innerWidth / 900); 
+      fx += (1.1 + scatter * 3) * (innerWidth / 900);
       const cx = fx + 60, cy = fy + 20; if (Math.hypot(mx2 - cx, my2 - cy) < 140) scatter = Math.min(1, scatter + .08);
       B.forEach(b => { b.vy -= scatter * .35; const x = fx + b.dx, y = fy + b.dy + Math.sin(st.t * 1.6 + b.ph) * 4 + b.vy * 6;
         b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${b.s})`; b.el.style.setProperty('--flap', (scatter > .2 ? .18 : .42) + 's') });
@@ -63,30 +108,15 @@ if (field) {
   document.documentElement.classList.add('no-gl');
 }
 
-/* the portrait at night: your pointer is a torch; her eyes catch the light (eyeshine) even in the dark */
-{
-  const fig = $('#torch'), fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  if (fig) {
-    let x = 30, y = 70, r = 0, tx = 30, ty = 70, tr = 0, inside = false, dragging = false, t0 = performance.now(), visible = false;
-    const eyesAt = [[54.1, 31.8], [70.1, 31.8]];
-    const set = (e) => { const b = fig.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width * 100; ty = (e.clientY - b.top) / b.height * 100 };
-    fig.addEventListener('pointerenter', e => { inside = true; set(e) });
-    fig.addEventListener('pointermove', e => { set(e); if (e.pointerType !== 'mouse') dragging = true });
-    fig.addEventListener('pointerdown', e => { set(e); dragging = true; inside = true });
-    fig.addEventListener('pointerleave', () => { inside = false; dragging = false });
-    new IntersectionObserver(es => visible = es[0].isIntersecting).observe(fig);
-    if (RM) { fig.style.setProperty('--r', '900px') } else (function tick(now) {
-      requestAnimationFrame(tick); if (!visible) return;
-      const t = (now - t0) / 1000;
-      if (!inside && !dragging) { tx = 50 + Math.sin(t * .45) * 30; ty = 48 + Math.sin(t * .7) * 16; tr = 70 } else tr = fine ? 120 : 150;
-      x += (tx - x) * .12; y += (ty - y) * .12; r += (tr - r) * .08;
-      fig.style.setProperty('--x', x.toFixed(2) + '%'); fig.style.setProperty('--y', y.toFixed(2) + '%'); fig.style.setProperty('--r', r.toFixed(1) + 'px');
-      const near = Math.max(...eyesAt.map(([ex, ey]) => Math.max(0, 1 - Math.hypot(ex - x, ey - y) / 22)));
-      fig.style.setProperty('--glow', (.7 + near * .6).toFixed(2));
-    })(t0);
-  }
-}
+/* captions hand over: each one fades as its scene ends, so two never talk at once */
+{ const caps = $$('.beat').map(b => [b, b.querySelector('.cap')]), pill = $('.vpill'), jr = $('.journey');
+  const upd = () => { const vh = innerHeight;
+    for (const [b, c] of caps) { const rb = b.getBoundingClientRect(), rc = c.getBoundingClientRect(); c.style.opacity = clamp((rb.bottom - rc.bottom) / (vh * .1)).toFixed(3) }
+    const r = jr.getBoundingClientRect(); pill.classList.toggle('on', r.top < vh * .5 && r.bottom > vh * .6) };
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd() }
 
+/* the game lives at the bottom of the page: scroll up and you are home */
+mountGame($('#play'), { assets: 'assets/', heading: 'h2', onRun: r => { if (field) field.state.pOn = !r } });
 
 /* Meet gyra: guess, then reveal */
 {
