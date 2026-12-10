@@ -28,14 +28,15 @@ const SKY_VS = `#version 300 es
 out vec2 vN; void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vN = p * 2.0 - 1.0; gl_Position = vec4(vN, 0.0, 1.0); }`;
 const SKY_FS = `#version 300 es
 precision highp float; in vec2 vN; out vec4 o;
-uniform vec3 uR, uU, uF, uBands[8], uGnd, uSun, uMoon; uniform vec2 uTan; uniform float uNight, uMoonV, uSunV, uTime; uniform sampler2D uGrain;
+uniform vec3 uR, uU, uF, uBands[8], uGnd, uSun, uMoon; uniform vec2 uTan; uniform float uNight, uMoonV, uSunV, uTime, uSunHover; uniform sampler2D uGrain;
 float hash(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main(){
   vec3 d = normalize(uF + vN.x * uTan.x * uR + vN.y * uTan.y * uU); float y = d.y;
   float g = clamp(pow(max(y + .01, 0.0) / .55, .62), 0.0, .999) * 8.0;
   int bi = int(floor(g)); vec3 c = uBands[0]; for (int i = 1; i < 8; i++) if (i == bi) c = uBands[i];
   float sd = length(d - uSun), R = .13;
-  c = mix(c, mix(c, vec3(.949, .831, .541), .32), step(sd, R * 1.45) * uSunV);
+  c = mix(c, mix(c, vec3(.949, .831, .541), .2), step(sd, R * (1.9 + .25 * uSunHover)) * uSunV * uSunHover);
+  c = mix(c, mix(c, vec3(.949, .831, .541), .32 + .12 * uSunHover), step(sd, R * (1.45 + .12 * uSunHover)) * uSunV);
   c = mix(c, vec3(.949, .831, .541), step(sd, R) * uSunV);
   c = mix(c, vec3(.984, .945, .863), step(sd, R * .4) * uSunV);
   float md = length(d - uMoon), mR = .085;
@@ -44,13 +45,21 @@ void main(){
   c = mix(c, mix(vec3(.984, .945, .863), vec3(.973, .906, .788), clamp(seas, 0.0, 1.0) * .6), step(md, mR) * uMoonV);
   float h = hash(floor(d * 300.0));
   c = mix(c, vec3(.984, .945, .863), step(.9972, h) * smoothstep(.03, .3, y) * uNight * (.6 + .4 * sin(uTime * (1.0 + h * 3.0) + h * 40.0)) * (1.0 - step(md, mR * 2.5) * uMoonV));
+  // shooting stars: one every few seconds at night, a short printed streak
+  float slot = floor(uTime / 4.7), ph = fract(uTime / 4.7);
+  vec2 s0 = vec2(hash(vec3(slot, 1.0, 2.0)) * 1.6 - .8, .28 + hash(vec3(slot, 3.0, 4.0)) * .3);
+  vec2 sv = normalize(vec2(-.8 + hash(vec3(slot, 5.0, 6.0)) * .4, -.45)) * .55;
+  vec2 head = s0 + sv * ph, tail = head - sv * .22; vec2 pa = d.xy - tail, ba = head - tail;
+  float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); float sdist = length(pa - ba * hh);
+  float on = step(ph, .16) * smoothstep(.55, .85, uNight) * step(.5, hash(vec3(slot, 7.0, 8.0))) * step(.05, y);
+  c = mix(c, vec3(.984, .945, .863), (1.0 - smoothstep(.0012, .0035, sdist)) * hh * on);
   if (y < 0.0) c = mix(uGnd, uGnd * .72, step(y, -.1));
   c *= .94 + .12 * texture(uGrain, gl_FragCoord.xy / 64.0 + vec2(floor(uTime * 12.0) * .37, 0)).r;
   o = vec4(c, 1.0);
 }`;
 const GRASS_VS = `#version 300 es
 layout(location = 0) in vec2 aV; layout(location = 1) in vec4 aA; layout(location = 2) in vec4 aB;
-uniform mat4 uVP; uniform float uTime, uWind; uniform sampler2D uNoise; uniform vec4 uTrail[8]; uniform vec3 uCam; uniform vec2 uLight;
+uniform mat4 uVP; uniform float uTime, uWind; uniform sampler2D uNoise; uniform vec4 uTrail[8]; uniform vec3 uCam; uniform vec2 uLight; uniform vec4 uRipple;
 out float vH, vShade, vSide, vDist;
 void main(){
   float t = aV.y, h = aA.w, w = aB.x;
@@ -61,6 +70,7 @@ void main(){
   float gust = texture(uNoise, root.xz * .035 + vec2(uTime * .045, uTime * .018)).r;
   float sway = sin(uTime * 1.6 + aB.y) * .06 + sin(uTime * 3.1 + aB.y * 1.7) * .025;
   vec2 bend = normalize(vec2(.85, -.35)) * ((gust - .35) * .55 * uWind + sway * uWind + aB.w);
+  { vec2 rd = root.xz - uRipple.xy; float age = uTime - uRipple.z; float ring = smoothstep(1.1, 0.0, abs(length(rd) - age * 5.0)) * exp(-age * 1.1) * uRipple.w; bend += normalize(rd + 1e-4) * ring * .9; }
   for (int i = 0; i < 8; i++) { vec2 dd = root.xz - uTrail[i].xy; bend += normalize(dd + 1e-4) * smoothstep(1.25, 0.0, length(dd)) * uTrail[i].w * .95; }
   float ang = clamp(length(bend), 0.0, 1.3) * t * t; vec2 bd = length(bend) > 1e-4 ? normalize(bend) : vec2(0);
   vec3 wp = root + vec3(p.x, 0.0, p.z) + vec3(bd.x * sin(ang) * p.y, cos(ang) * p.y, bd.y * sin(ang) * p.y);
@@ -94,6 +104,17 @@ void main(){
     top = max(top, base + pow(clamp(tri, 0.0, 1.0), 2.4) * hgt); }
   if (uv.y > top) discard; o = vec4(uInk, 1.0);
 }`;
+const PT_VS = `#version 300 es
+layout(location = 0) in vec4 aP; uniform mat4 uVP; uniform float uTime, uNight, uDpr; out float vA; out float vN;
+void main(){ gl_Position = uVP * vec4(aP.xyz, 1.0); float dist = max(gl_Position.w, .3);
+  float flick = uNight > .5 ? .45 + .55 * pow(.5 + .5 * sin(uTime * (1.3 + aP.w * 2.0) + aP.w * 40.0), 3.0) : .7 + .3 * sin(uTime * .8 + aP.w * 9.0);
+  vA = flick; vN = uNight; gl_PointSize = (uNight > .5 ? 9.0 : 4.5) * (2.2 / dist + .25) * uDpr; }`;
+const PT_FS = `#version 300 es
+precision highp float; in float vA; in float vN; out vec4 o;
+void main(){ vec2 q = gl_PointCoord - .5; float r = length(q); float core = smoothstep(.5, .0, r);
+  vec3 c = mix(vec3(.98, .86, .55), vec3(.85, 1.0, .23), step(.5, vN));
+  float a = (vN > .5 ? core * core + smoothstep(.2, .0, r) : smoothstep(.5, .3, r)) * vA * (vN > .5 ? 1.0 : .55);
+  o = vec4(c * a, a); }`;
 const SPR_VS = `#version 300 es
 layout(location = 0) in vec2 aQ; uniform mat4 uVP; uniform vec3 uPos, uR; uniform vec2 uSize; out vec2 vUv;
 void main(){ vec3 wp = uPos + uR * (aQ.x - .5) * uSize.x + vec3(0, 1, 0) * aQ.y * uSize.y; vUv = vec2(aQ.x, 1.0 - aQ.y); gl_Position = uVP * vec4(wp, 1.0); }`;
@@ -122,7 +143,7 @@ export function createField(canvas, opts = {}) {
   const gl = canvas.getContext('webgl2', { antialias: !mobile, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null } gl.attachShader(p, s) } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(p)); return null } const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name) } return { p, u } };
-  const sky = prog(SKY_VS, SKY_FS), grass = prog(GRASS_VS, GRASS_FS), spr = prog(SPR_VS, SPR_FS), fg = prog(SKY_VS, FG_FS);
+  const sky = prog(SKY_VS, SKY_FS), grass = prog(GRASS_VS, GRASS_FS), spr = prog(SPR_VS, SPR_FS), fg = prog(SKY_VS, FG_FS), pts = prog(PT_VS, PT_FS);
   if (!sky || !grass || !spr || !fg) return null;
   const noiseT = tex(gl, 128, 128, valueNoise(128)), grainT = tex(gl, 64, 64, grainNoise(64));
 
@@ -142,6 +163,10 @@ export function createField(canvas, opts = {}) {
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(bi), gl.STATIC_DRAW);
   const svao = gl.createVertexArray(); gl.bindVertexArray(svao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const emptyVao = gl.createVertexArray(); gl.bindVertexArray(null);
+  // pollen and fireflies: a small CPU-moved swarm, uploaded each frame
+  const NP = opts.particles ?? (mobile ? 70 : 150), PP = new Float32Array(NP * 4), PV = new Float32Array(NP * 3);
+  const pvao = gl.createVertexArray(); gl.bindVertexArray(pvao); const pbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferData(gl.ARRAY_BUFFER, PP.byteLength, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+  let pInit = false; const ripple = [0, 0, -99, 0];
 
   // sprites: her silhouette, rasterised from SVG, standing in the world so grass can hide her feet
   const sprites = [];
@@ -160,7 +185,7 @@ export function createField(canvas, opts = {}) {
     if (sp > .05 && state.t - trLast > .03) { const g = ground(state.mx, state.my); if (g) { trLast = state.t; trail.set([g[0], g[1], 0, .35 + sp * .65], (trI++ % 8) * 4) } }
   }
   addEventListener('pointermove', e => pointer(e.clientX, e.clientY), { passive: true });
-  addEventListener('pointerdown', e => { pointer(e.clientX, e.clientY); const g = ground(state.mx, state.my); if (g) trail.set([g[0], g[1], 0, 1], (trI++ % 8) * 4) }, { passive: true });
+  addEventListener('pointerdown', e => { pointer(e.clientX, e.clientY); const g = ground(state.mx, state.my); if (g && !RM && !(e.target && e.target.closest && e.target.closest('a,button,input,label'))) { ripple[0] = g[0]; ripple[1] = g[1]; ripple[2] = state.t; ripple[3] = 1 } if (g) trail.set([g[0], g[1], 0, 1], (trI++ % 8) * 4) }, { passive: true });
 
   let W = 1, H = 1; const dpr = Math.min(devicePixelRatio || 1, mobile ? 1.25 : 1.5);
   function resize() { W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr) }
@@ -190,23 +215,44 @@ export function createField(canvas, opts = {}) {
     const el = K.sunEl * Math.PI / 180; sunD.splice(0, 3, ...norm([opts.sunX ?? (portrait ? .1 : .3), Math.sin(el), -Math.cos(el)]));
     const moonV = ss(clamp((p - .44) / .14)), mel = lerp(-6, portrait ? 34 : 13, moonV) * Math.PI / 180; moonD.splice(0, 3, ...norm([opts.moonX ?? (portrait ? .2 : .4), Math.sin(mel), -Math.cos(mel)]));
     for (let i = 0; i < 8; i++) trail[i * 4 + 3] = Math.max(0, trail[i * 4 + 3] - dt * 1.6);
+    { const sp = project(eye[0] + sunD[0] * 100, eye[1] + sunD[1] * 100, eye[2] + sunD[2] * 100); const px2 = (state.mx * .5 + .5) * W, py2 = (-state.my * .5 + .5) * H;
+      const over = state.hover && !sp.behind && Math.hypot(px2 - sp.x, py2 - sp.y) < Math.min(W, H) * .16 ? 1 : 0; state.sunHover = lerp(state.sunHover || 0, over, .08); state.sunScreen = sp; }
     frameCb && frameCb(state, K, dt);
     gl.viewport(0, 0, canvas.width, canvas.height);
     // sky
     gl.disable(gl.DEPTH_TEST); gl.useProgram(sky.p); gl.bindVertexArray(emptyVao); const U = sky.u;
     gl.uniform3fv(U.uR, C.R); gl.uniform3fv(U.uU, C.U); gl.uniform3fv(U.uF, C.F); gl.uniform2f(U.uTan, C.tanX, C.tanY);
     for (let i = 0; i < 8; i++) bands.set(mixOK(K.hor, K.top, i / 7), i * 3); gl.uniform3fv(U.uBands, bands);
-    gl.uniform3fv(U.uGnd, K.gnd); gl.uniform3fv(U.uSun, sunD); gl.uniform3fv(U.uMoon, moonD); gl.uniform1f(U.uNight, K.night); gl.uniform1f(U.uMoonV, moonV); gl.uniform1f(U.uSunV, 1 - ss(clamp((p - .22) / .1))); gl.uniform1f(U.uTime, RM ? 0 : state.t);
+    gl.uniform3fv(U.uGnd, K.gnd); gl.uniform3fv(U.uSun, sunD); gl.uniform3fv(U.uMoon, moonD); gl.uniform1f(U.uNight, K.night); gl.uniform1f(U.uMoonV, moonV); gl.uniform1f(U.uSunV, 1 - ss(clamp((p - .22) / .1))); gl.uniform1f(U.uTime, RM ? 0 : state.t); gl.uniform1f(U.uSunHover, state.sunHover || 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, grainT); gl.uniform1i(U.uGrain, 1);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // grass
     gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(grass.p); gl.bindVertexArray(vao); const G = grass.u;
-    gl.uniformMatrix4fv(G.uVP, false, C.M); gl.uniform1f(G.uTime, RM ? 0 : state.t); gl.uniform1f(G.uWind, RM ? 0 : 1); gl.uniform3fv(G.uCam, eye); gl.uniform4fv(G.uTrail, trail);
+    gl.uniformMatrix4fv(G.uVP, false, C.M); gl.uniform1f(G.uTime, RM ? 0 : state.t); gl.uniform4f(G.uRipple, ripple[0], ripple[1], ripple[2], ripple[3]); gl.uniform1f(G.uWind, RM ? 0 : 1); gl.uniform3fv(G.uCam, eye); gl.uniform4fv(G.uTrail, trail);
     const lv = K.night > .5 ? moonD : sunD, ll = Math.hypot(lv[0], lv[2]) || 1; gl.uniform2f(G.uLight, lv[0] / ll, lv[2] / ll);
     gl.uniform3f(G.uInk, .086, .067, .059); gl.uniform3fv(G.uTip, K.tip); gl.uniform3fv(G.uRim, K.rim); gl.uniform3fv(G.uFar, K.far); gl.uniform3fv(G.uMid, K.mid); gl.uniform1f(G.uRimK, K.rimK);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseT); gl.uniform1i(G.uNoise, 0); gl.uniform1i(G.uGrain, 1);
     gl.drawElementsInstanced(gl.TRIANGLES, bi.length, gl.UNSIGNED_SHORT, 0, state.count);
     // sprites
+    if (!RM && NP) {
+      const night = K.night > .5, mxp = (state.mx * .5 + .5) * W, myp = (-state.my * .5 + .5) * H;
+      const spawn = i => { PP[i * 4] = eye[0] + (Math.random() - .5) * 12; PP[i * 4 + 1] = .15 + Math.random() * 1.6; PP[i * 4 + 2] = eye[2] - 1.5 - Math.random() * 11; PP[i * 4 + 3] = Math.random(); PV.fill(0, i * 3, i * 3 + 3) };
+      if (!pInit) { for (let i = 0; i < NP; i++) spawn(i); pInit = true }
+      for (let i = 0; i < NP; i++) {
+        const o = i * 4, v = i * 3, sd2 = PP[o + 3] * 40;
+        PV[v] += Math.sin(state.t * .7 + sd2) * .0009 + (night ? 0 : .0012); PV[v + 1] += Math.sin(state.t * .9 + sd2 * 1.3) * .0007; PV[v + 2] += Math.cos(state.t * .5 + sd2) * .0007;
+        if (state.hover) { const sp = project(PP[o], PP[o + 1], PP[o + 2]); const dx = mxp - sp.x, dy = myp - sp.y, d = Math.hypot(dx, dy);
+          if (!sp.behind && d < 170) { const k = (1 - d / 170) * .004, tx = -dy / (d + 1), ty = dx / (d + 1);
+            const ax = night ? (dx / (d + 1) * .5 + tx) : (-dx / (d + 1) + tx * .6), ay = night ? (dy / (d + 1) * .5 + ty) : (-dy / (d + 1) + ty * .6);
+            for (let j = 0; j < 3; j++) PV[v + j] += (C.R[j] * ax - C.U[j] * ay) * k } }
+        for (let j = 0; j < 3; j++) { PV[v + j] *= .965; PP[o + j] += PV[v + j] }
+        if (PP[o + 1] < .05 || PP[o + 1] > 2.4 || Math.abs(PP[o] - eye[0]) > 8 || PP[o + 2] > eye[2] - .8 || PP[o + 2] < eye[2] - 14) spawn(i);
+      }
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.useProgram(pts.p); gl.bindVertexArray(pvao); gl.bindBuffer(gl.ARRAY_BUFFER, pbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, PP);
+      gl.uniformMatrix4fv(pts.u.uVP, false, C.M); gl.uniform1f(pts.u.uTime, state.t); gl.uniform1f(pts.u.uNight, K.night); gl.uniform1f(pts.u.uDpr, dpr);
+      gl.drawArrays(gl.POINTS, 0, NP); gl.depthMask(true); gl.disable(gl.BLEND);
+    }
     if (sprites.length) { gl.useProgram(spr.p); gl.bindVertexArray(svao); const S = spr.u; gl.uniformMatrix4fv(S.uVP, false, C.M); gl.uniform3fv(S.uR, C.R);
       for (const s of sprites) { if (!s.ready || s.a <= 0) continue; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.t); gl.uniform1i(S.uTex, 2); gl.uniform3fv(S.uPos, s.pos); gl.uniform2fv(S.uSize, s.size); gl.uniform1f(S.uA, s.a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) } }
     gl.disable(gl.DEPTH_TEST); gl.useProgram(fg.p); gl.bindVertexArray(emptyVao); gl.uniform1f(fg.u.uTime, RM ? 0 : state.t); gl.uniform1f(fg.u.uAspect, W / H); gl.uniform1f(fg.u.uH, opts.fgH ?? (portrait ? .05 : .07)); gl.uniform3f(fg.u.uInk, .086, .067, .059); gl.drawArrays(gl.TRIANGLES, 0, 3);
