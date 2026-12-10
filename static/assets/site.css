@@ -216,3 +216,19 @@ main,.foot{position:relative;z-index:1}
 .ans button.ok{background:var(--blue);color:#fff;box-shadow:none}.ans button.no{background:var(--sand);color:#fff;box-shadow:none}
 .hnote{font-weight:800;font-size:10.5px;margin:8px 0 0;opacity:.75}
 .apps-grid{align-items:start}.dev{grid-auto-rows:auto}
+
+/* apps: three live apps with real screenshots */
+.apps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,24px);margin-top:clamp(36px,5vw,60px)}
+.app{background:var(--c);color:var(--bone);border-radius:30px;overflow:hidden;display:flex;flex-direction:column}
+.app .shots{position:relative;height:clamp(250px,24vw,330px);display:flex;justify-content:center;gap:14px;padding-top:26px;overflow:hidden;background:linear-gradient(to bottom,rgba(0,0,0,.12),rgba(0,0,0,0))}
+.app .shots img{width:42%;height:auto;align-self:flex-start;border-radius:18px;box-shadow:0 18px 30px rgba(0,0,0,.28);transition:transform .9s var(--ease)}
+.app .shots img:first-child{transform:rotate(-5deg) translateY(10px)}.app .shots img:last-child{transform:rotate(5deg) translateY(26px)}
+.app:hover .shots img:first-child{transform:rotate(-7deg) translateY(2px)}.app:hover .shots img:last-child{transform:rotate(7deg) translateY(14px)}
+.app-body{position:relative;padding:0 clamp(20px,2.2vw,28px) clamp(22px,2.4vw,30px);display:flex;flex-direction:column;flex:1}
+.app-icon{width:72px;height:72px;border-radius:18px;margin-top:-36px;box-shadow:0 0 0 4px var(--c),0 8px 18px rgba(0,0,0,.3)}
+.app h3{font-weight:900;font-stretch:125%;font-size:clamp(32px,2.8vw,44px);line-height:.9;letter-spacing:-.03em;margin:14px 0 8px}
+.app .kind{font-weight:700;font-size:14px;opacity:.88;margin:0;line-height:1.35}
+.app p{font-size:16px;margin:12px 0 0}
+.app .links{margin-top:auto;padding-top:20px}
+.now .icos{display:flex;flex:none}.now .icos img{width:44px;height:44px;border-radius:11px;box-shadow:0 0 0 2px var(--bone)}.now .icos img+img{margin-left:-12px}
+@media(max-width:980px){.apps3{grid-template-columns:minmax(0,1fr)}.app .shots{height:300px}.app .shots img{width:min(36%,200px)}}

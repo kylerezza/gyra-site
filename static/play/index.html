@@ -123,7 +123,7 @@
 
 <script type="module">
 import { createField } from '../assets/field.js';
-import { LEAP, CROUCH } from '../assets/sil.js';
+import { LEAP, CROUCH, SIZES } from '../assets/sil.js';
 const $ = id => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
@@ -236,10 +236,10 @@ function leap(T, hit, missLabel) {
   const apex = Math.max(60, Math.abs(dx) * .35), P1 = { x: (P0.x + T.x) / 2, y: Math.min(P0.y, T.y) - apex };
   const dur = clamp(180 + .25 * dist, 220, 340), dir = dx >= 0 ? 1 : -1;
   const cat = mk('cat', LEAP({ w: 200, eyes: '#d9ff3b' })); cat.style.width = cw + 'px';
-  const ch = cw * .38;
+  const ch = cw * SIZES.leap[1] / SIZES.leap[0];
   const land = () => {
     cat.remove();
-    const cr = mk('cat', CROUCH({ w: 200, eyes: '#d9ff3b' })); const w2 = cw * .95, h2 = w2 * .35; cr.style.width = w2 + 'px';
+    const cr = mk('cat', CROUCH({ w: 200, eyes: '#d9ff3b' })); const w2 = cw * .95, h2 = w2 * SIZES.crouch[1] / SIZES.crouch[0]; cr.style.width = w2 + 'px';
     const fx2 = dir > 0 ? T.x - w2 * .86 : T.x - w2 * .14; cr.style.transform = `translate(${fx2}px,${T.y - h2 * .82}px) scaleX(${dir})`;
     cr.animate(RM ? [{ opacity: 0 }, { opacity: 1 }] : [{ scale: '1.08 .8', transformOrigin: '50% 100%' }, { scale: '1 1', transformOrigin: '50% 100%' }], { duration: RM ? 120 : 260, easing: 'cubic-bezier(.34,1.56,.64,1)' });
     setTimeout(() => cr.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).onfinish = () => cr.remove(), hit ? 700 : 450);
