@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Outnerd was built · gyra</title>
+<meta name="description" content="gyra is a one-person iOS studio. Design, code and backend, built solo. Now playing: Outnerd.">
+<meta property="og:title" content="How Outnerd was built · gyra">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#16110f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316110f'/%3E%3Cellipse cx='11' cy='16' rx='3.6' ry='2.6' fill='%23d9ff3b'/%3E%3Cellipse cx='21' cy='16' rx='3.6' ry='2.6' fill='%23d9ff3b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="mark" href="../../index.html" aria-label="gyra home"><i></i>gyra</a>
+  <a class="l" href="../../index.html#apps">Apps</a>
+  <a class="l" href="../../index.html#meet"><span class="lg">Meet gyra</span><span class="sm">Meet</span></a>
+  <a class="l" href="../../play/index.html">Play</a>
+  <a class="l" href="../../index.html#hello">Hello</a>
+</header>
+<main id="main">
+  <section class="page-hero" style="--pc:#2563c9;--pi:#fbf1dc">
+    <div class="wrap">
+      <p class="crumb"><a href="../../index.html">gyra</a> / <a href="../../outnerd/index.html">Outnerd</a> / <span aria-current="page">How Outnerd was built</span></p>
+      <h1 class="disp">How Outnerd was built</h1>
+    </div>
+    <img class="page-cat" src="../../assets/sit.svg" alt="" width="120" height="159">
+  </section>
+  <article class="prose">
+<p class="eff">Studio notes. Product, design, iOS and backend by one person.</p>
+<p>A few of the decisions behind Outnerd, and why.</p>
+<h2>No waiting for an opponent</h2>
+<p>Duels aren't live. Every rival is a recorded run on the same questions: a friend's, a league-mate's, another player's, or a pacer matched to your level. So a duel starts in seconds, at any hour, and you're racing someone's real time.</p>
+<h2>Fair by default</h2>
+<p>Requests are checked with Apple's App Attest through Firebase App Check, so they come from the genuine app on a real device. Reports escalate from a warning to a suspension to a ban, and a person reviews every automatic ban.</p>
+<h2>No ads, no tracking</h2>
+<p>Outnerd has no ads and never reads the advertising identifier. In the EEA, usage analytics wait for an explicit yes, and they stay off for players under 16.</p>
+<h2>Small things, done properly</h2>
+<p>League codes are six characters and never use 0, O, 1 or I, so nobody mistypes a friend's code. Free players get 5 duels a day; Pro gets 30, with Apple handling every payment.</p>
+<h2>Built with</h2>
+<p>Firebase and Google Cloud, Apple App Attest, RevenueCat, and Sign in with Apple and Google.</p>
+<h2>This website</h2>
+<p>The grass field on the home page is drawn live in raw WebGL2, about 8 KB of code with no frameworks. A printed still paints first, the field pauses when it's out of sight, draws fewer blades on slower devices, and goes still with reduced motion. No cookies, no analytics, and nothing loaded from other companies' servers.</p>
+<p><a href="../index.html">Back to Outnerd</a></p>
+  </article>
+</main>
+<footer class="foot-s">
+  <nav aria-label="Footer">
+    <div><a href="../../index.html#apps">Games</a><a href="../../outnerd/index.html">Outnerd</a><a href="../../stitchwell/index.html">Stitchwell</a><a href="https://joinvuxa.com">Vuxa</a><a href="../../play/index.html">Play</a><a href="../../support/index.html">Support</a><a href="../../privacy/index.html">Privacy</a><a href="../../terms/index.html">Terms</a><a href="../../outnerd/built/index.html">Studio notes</a></div>
+    <small>&copy; 2026 gyra. Named for the black-footed cat. Made by hand: no cookies, no trackers.</small>
+  </nav>
+</footer>
+<script>{let y=scrollY,n=document.querySelector(".nav");addEventListener("scroll",()=>{const d=scrollY-y;if(Math.abs(d)>6){n.classList.toggle("nav-hide",d>0&&scrollY>120);y=scrollY}},{passive:true})}</script>
+</body>
+</html>

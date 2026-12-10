@@ -39,7 +39,26 @@ if (field) {
     const s = field.sunDir, l = Math.hypot(s[0], s[2]) || 1;           // keep her in front of the sun, even after a rotate
     cat.pos = [s[0] / l * D, .3, 6 + s[2] / l * D];
     cat.a = 1 - clamp((st.pc - .1) / .05);                              // she drops into the grass as the sun goes
+    birds(st);
   });
+
+  /* a small flock crossing the sunset; it scatters if you come close */
+  const flock = document.createElement('div'); flock.className = 'flock'; flock.setAttribute('aria-hidden', 'true'); stage.appendChild(flock);
+  const B = Array.from({ length: 7 }, (_, i) => { const el = document.createElement('i'); el.innerHTML = '<svg viewBox="0 0 40 16"><path class="w" d="M20 10C15 3 7 2 1 6C7 5 14 7 20 12C26 7 33 5 39 6C33 2 25 3 20 10Z"/></svg>'; flock.appendChild(el); return { el, dx: (i % 4) * 34 + (i > 3 ? 16 : 0), dy: (i % 3) * 18 + (i > 3 ? 26 : 0), vy: 0, s: .7 + (i % 3) * .18, ph: i * .7 } });
+  let fx = -300, fy = 0, scatter = 0, nextPass = 2, mx2 = -999, my2 = -999;
+  addEventListener('pointermove', e => { mx2 = e.clientX; my2 = e.clientY }, { passive: true });
+  function birds(st) {
+    const sun = st.sunScreen, dusk = st.pc < .2 && !RM;
+    flock.style.opacity = dusk ? 1 : 0; if (!dusk || !sun) return;
+    if (st.t > nextPass && fx < -250) { fx = -220; fy = sun.y - innerHeight * (.18 + Math.random() * .12); scatter = 0; B.forEach(b => b.vy = 0) }
+    if (fx > -250) {
+      fx += (1.1 + scatter * 3) * (innerWidth / 900); 
+      const cx = fx + 60, cy = fy + 20; if (Math.hypot(mx2 - cx, my2 - cy) < 140) scatter = Math.min(1, scatter + .08);
+      B.forEach(b => { b.vy -= scatter * .35; const x = fx + b.dx, y = fy + b.dy + Math.sin(st.t * 1.6 + b.ph) * 4 + b.vy * 6;
+        b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${b.s})`; b.el.style.setProperty('--flap', (scatter > .2 ? .18 : .42) + 's') });
+      if (fx > innerWidth + 60) { fx = -300; nextPass = st.t + 9 + Math.random() * 8 }
+    }
+  }
 } else {
   document.documentElement.classList.add('no-gl');
 }
@@ -65,6 +84,24 @@ if (field) {
       const near = Math.max(...eyesAt.map(([ex, ey]) => Math.max(0, 1 - Math.hypot(ex - x, ey - y) / 22)));
       fig.style.setProperty('--glow', (.7 + near * .6).toFixed(2));
     })(t0);
+  }
+}
+
+
+/* Meet gyra: guess, then reveal */
+{
+  const meet = $('#meet');
+  if (meet) {
+    meet.classList.remove('revealed');
+    const verdict = $('#verdict'), names = { tiger: 'tiger', lion: 'lion', leopard: 'leopard', cheetah: 'cheetah' };
+    $$('#lineup button').forEach(b => b.addEventListener('click', () => {
+      const pick = b.closest('li').dataset.cat;
+      $$('#lineup li').forEach(li => li.classList.toggle('picked', li.dataset.cat === pick));
+      meet.classList.add('revealed');
+      verdict.textContent = pick === 'gyra' ? 'You got it. She ties the cheetah for the best record, at a thirtieth of the weight.'
+        : pick === 'cheetah' ? 'Half right. The cheetah ties the smallest cat here, at about thirty times her weight.'
+        : `Not the ${names[pick]}. The smallest cat here ties the cheetah for the best record.`;
+    }));
   }
 }
 

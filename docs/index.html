@@ -15,7 +15,7 @@
 <header class="nav">
   <a class="mark" href="index.html" aria-label="gyra home"><i></i>gyra</a>
   <a class="l" href="#apps">Apps</a>
-  <a class="l" href="#built"><span class="lg">How it's built</span><span class="sm">Built</span></a>
+  <a class="l" href="#meet"><span class="lg">Meet gyra</span><span class="sm">Meet</span></a>
   <a class="l" href="play/index.html">Play</a>
   <a class="l" href="#hello">Hello</a>
 </header>
@@ -23,9 +23,9 @@
 <main id="main">
 <section class="hero" aria-labelledby="h1">
   <div>
-    <p class="who rv"><b>gyra is a one-person iOS studio.</b> Three apps on the App Store, each designed, built and run solo. Named for the black-footed cat.</p>
+    <p class="who rv"><b>gyra is a one-person studio making free games for iPhone and iPad:</b> a 1v1 trivia duel, a calm cross-stitch game and a party quiz for groups.</p>
     <h1 class="disp rv" id="h1">Weighs a bag of sugar. Out‑hunts a lion.</h1>
-    <div class="ctas rv"><a class="btn" href="#apps">See the apps <span aria-hidden="true">↓</span></a><a class="btn bone" href="play/index.html">Can you out&#8209;hunt her?</a></div>
+    <div class="ctas rv"><a class="btn" href="#apps">See the games <span aria-hidden="true">↓</span></a><a class="btn bone" href="play/index.html">Play a 1-minute game</a></div>
   </div>
   <div></div>
   <a class="now rv" href="#apps" aria-label="Three apps on the App Store: Outnerd, Stitchwell and Vuxa. See the apps.">
@@ -34,14 +34,54 @@
   </a>
 </section>
 
+<section class="meet revealed" id="meet" aria-labelledby="meetH">
+  <div class="wrap">
+    <div class="meet-head">
+      <div><p class="kicker rv">Meet gyra</p><h2 class="disp rv" id="meetH">Which cat lands the most hunts?</h2></div>
+      <p class="lede rv">gyra (guy-ruh) is named for a real cat. <span class="ask">Tap the one you think wins.</span></p>
+    </div>
+    <div class="arena">
+      <ol class="lineup" id="lineup">
+        <li data-cat="tiger" style="--h:0.706;--ar:1.542;--i:0">
+          <button type="button" aria-label="Tiger"><img src="assets/cats/tiger.webp" alt="" width="734" height="476" loading="lazy" decoding="async"></button>
+          <div class="rec"><span class="nm">Tiger</span><b>about 1 in 10</b><span class="pips" role="img" aria-label="Tigers land about 5 to 10 hunts in 100." style="--n:0.8"></span></div>
+        </li>
+        <li data-cat="lion" style="--h:1.0;--ar:1.420;--i:1">
+          <button type="button" aria-label="Lion"><img src="assets/cats/lion.webp" alt="" width="750" height="528" loading="lazy" decoding="async"></button>
+          <div class="rec"><span class="nm">Lion</span><b>about 1 in 4</b><span class="pips" role="img" aria-label="Lions land roughly 20 to 30 in 100." style="--n:2.5"></span></div>
+        </li>
+        <li data-cat="leopard" style="--h:0.459;--ar:1.705;--i:2">
+          <button type="button" aria-label="Leopard"><img src="assets/cats/leopard.webp" alt="" width="750" height="440" loading="lazy" decoding="async"></button>
+          <div class="rec"><span class="nm">Leopard</span><b>up to 4 in 10</b><span class="pips" role="img" aria-label="Leopards land between 14 and 38 in 100, depending on where they live." style="--n:3.8"></span></div>
+        </li>
+        <li data-cat="cheetah" style="--h:0.6;--ar:1.530;--i:3">
+          <button type="button" aria-label="Cheetah"><img src="assets/cats/cheetah.webp" alt="" width="716" height="468" loading="lazy" decoding="async"></button>
+          <div class="rec"><span class="nm">Cheetah</span><b>about 6 in 10</b><span class="pips" role="img" aria-label="Cheetahs land about 58 in 100." style="--n:5.8"></span></div>
+        </li>
+        <li data-cat="gyra" style="--h:0.176;--ar:1.504;--i:4">
+          <button type="button" aria-label="Black-footed cat"><img src="assets/cats/gyra-stand.webp" alt="" width="836" height="556" loading="lazy" decoding="async"></button>
+          <div class="rec"><span class="nm">Black-footed cat</span><b>about 6 in 10</b><span class="pips" role="img" aria-label="The black-footed cat lands about 60 in 100." style="--n:6.0"></span></div>
+          <div class="loupe" id="loupe" aria-hidden="true"><img src="assets/cats/gyra-stand.webp" alt="" width="836" height="556" loading="lazy"><b>2 kg · 6 in 10</b></div>
+        </li>
+      </ol>
+    </div>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="meet-more">
+      <blockquote>“In one night she can catch more prey than a leopard does in six months.”<cite>Smithsonian</cite></blockquote>
+      <p>Africa's smallest wild cat weighs 1 to 2.5 kg and catches up to 14 small animals a night. Her record matches the cheetah's, at about a thirtieth of the weight.</p>
+      <p class="src">Drawn to scale by shoulder height: a lion stands about 1.2 m, a black-footed cat about 20 cm. Hunt records are field-study figures and vary by place and prey. Sources: <a href="https://panthera.org/blog-post/small-cat-spotlight-black-footed-cat">Panthera</a>, <a href="https://www.smithsonianmag.com/smart-news/petite-cat-worlds-deadliest-killing-more-prey-single-night-leopard-does-six-months-180970695/">Smithsonian</a>, <a href="https://www.discoverwildlife.com/animal-facts/mammals/hunting-success-rates-how-predators-compare">Discover Wildlife</a>.</p>
+    </div>
+  </div>
+</section>
+
 <section class="paper" id="apps" aria-labelledby="appsH">
   <div class="wrap">
     <p class="kicker rv">The apps</p>
-    <h2 class="disp rv" id="appsH">Few targets. Each one landed.</h2>
-    <p class="lede rv">Three apps live on the App Store, each one designed, built and run by one person. More are in the grass.</p>
+    <h2 class="disp rv" id="appsH">Three games. Pick your mood.</h2>
+    <p class="lede rv">All free to download on the App Store, each one designed, built and run by one person. More are on the way.</p>
     <div class="apps3">
       <!-- One card per live app. Copy an <article> to add the next one (icon-256.webp, shot-1/2.webp in static/<slug>/). -->
-      <article class="app rv" style="--c:#2563c9" aria-labelledby="outnerdH">
+      <article class="app rv" style="--c:#2563c9" aria-labelledby="outnerdH"><span class="mood">Head-to-head</span>
         <div class="shots" aria-hidden="false">
           <img src="outnerd/shot-1.webp" alt="Outnerd screenshot: 1v1 trivia, one winner" width="440" height="956" loading="lazy" decoding="async">
           <img src="outnerd/shot-2.webp" alt="Outnerd screenshot: your crew's own league" width="440" height="956" loading="lazy" decoding="async">
@@ -49,12 +89,12 @@
         <div class="app-body">
           <img class="app-icon" src="outnerd/icon-256.webp" alt="" width="72" height="72" loading="lazy">
           <h3 id="outnerdH">Outnerd</h3>
-          <p class="kind">Trivia game · iPhone<br>On the App Store since December 2026</p>
+          <p class="kind">Free · Trivia · iPhone<br>On the App Store since December 2026</p>
           <p>1v1 trivia duels. Seven questions, one 70-second clock, the same deck for you and your rival. Climb from Bronze to Legend or start a league with your crew.</p>
-          <div class="links"><a class="store" href="https://apps.apple.com/app/id6832088052">App Store ↗</a><a href="outnerd/index.html">About</a><a href="#built">How it's built</a><a href="outnerd/support/index.html">Support</a><a href="outnerd/privacy/index.html">Privacy</a></div>
+          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6832088052">Get it on the App Store</a><p class="quiet"><a href="outnerd/index.html">About</a> · <a href="outnerd/support/index.html">Support</a> · <a href="outnerd/privacy/index.html">Privacy</a></p></div>
         </div>
       </article>
-      <article class="app rv" style="--c:#9a3b48" aria-labelledby="stitchwellH">
+      <article class="app rv" style="--c:#9a3b48" aria-labelledby="stitchwellH"><span class="mood">Calm</span>
         <div class="shots" aria-hidden="false">
           <img src="stitchwell/shot-1.webp" alt="Stitchwell screenshot: real cross stitch on your phone" width="440" height="956" loading="lazy" decoding="async">
           <img src="stitchwell/shot-2.webp" alt="Stitchwell screenshot: fill your wall with finished hoops" width="440" height="956" loading="lazy" decoding="async">
@@ -62,12 +102,12 @@
         <div class="app-body">
           <img class="app-icon" src="stitchwell/icon-256.webp" alt="" width="72" height="72" loading="lazy">
           <h3 id="stitchwellH">Stitchwell</h3>
-          <p class="kind">Cross stitch game · iPhone and iPad<br>On the App Store since November 2026</p>
+          <p class="kind">Free · Cross stitch · iPhone and iPad<br>On the App Store since November 2026</p>
           <p>Cross stitch that feels like real thread: your favourite photo in a wooden hoop, a new picture every day, and no timers.</p>
-          <div class="links"><a class="store" href="https://apps.apple.com/app/id6834041120">App Store ↗</a><a href="stitchwell/index.html">About</a><a href="stitchwell/support/index.html">Support</a><a href="stitchwell/privacy/index.html">Privacy</a></div>
+          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6834041120">Get it on the App Store</a><p class="quiet"><a href="stitchwell/index.html">About</a> · <a href="stitchwell/support/index.html">Support</a> · <a href="stitchwell/privacy/index.html">Privacy</a></p></div>
         </div>
       </article>
-      <article class="app rv" style="--c:#e8743b" aria-labelledby="vuxaH">
+      <article class="app rv" style="--c:#e8743b" aria-labelledby="vuxaH"><span class="mood">Party</span>
         <div class="shots" aria-hidden="false">
           <img src="vuxa/shot-1.webp" alt="Vuxa screenshot: friends join without the app" width="440" height="956" loading="lazy" decoding="async">
           <img src="vuxa/shot-2.webp" alt="Vuxa screenshot: see who knew it" width="440" height="956" loading="lazy" decoding="async">
@@ -75,37 +115,33 @@
         <div class="app-body">
           <img class="app-icon" src="vuxa/icon-256.webp" alt="" width="72" height="72" loading="lazy">
           <h3 id="vuxaH">Vuxa</h3>
-          <p class="kind">Party trivia · iPhone and iPad<br>On the App Store since July 2026</p>
-          <p>Turn any hangout into a live quiz party. Friends join from any browser with a link or QR code, no download needed.</p>
-          <div class="links"><a class="store" href="https://apps.apple.com/app/id6760774335">App Store ↗</a><a href="https://joinvuxa.com">joinvuxa.com ↗</a><a href="https://joinvuxa.com/support">Support</a><a href="https://joinvuxa.com/privacy">Privacy</a></div>
+          <p class="kind">Free · Party trivia · iPhone and iPad<br>On the App Store since July 2026</p>
+          <p>Turn any hangout into a live quiz party. Up to 8 players free, everyone on their own phone, and guests join from any browser with a link or QR code.</p>
+          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6760774335">Get it on the App Store</a><p class="quiet"><a href="https://joinvuxa.com">joinvuxa.com ↗</a> · <a href="https://joinvuxa.com/support">Support</a> · <a href="https://joinvuxa.com/privacy">Privacy</a></p></div>
         </div>
       </article>
     </div>
   </div>
 </section>
 
-<section class="paper ink" id="built" aria-labelledby="builtH">
+<section class="paper ink" id="promise" aria-labelledby="promiseH">
   <div class="wrap">
-    <p class="kicker rv">How Outnerd was built</p>
-    <h2 class="disp rv" id="builtH">One person. Product, design, iOS and backend.</h2>
-    <p class="lede rv">A few of the decisions behind it, and why.</p>
-    <div class="case">
-      <div class="dec rv"><h3>No waiting for an opponent.</h3><p>Duels aren't live. Every rival is a recorded run on the same questions: a friend's, a league-mate's, another player's, or a pacer matched to your level. So a duel starts in seconds, at any hour, and you're racing someone's real time.</p></div>
-      <div class="dec rv"><h3>Fair by default.</h3><p>Requests are checked with Apple's App Attest through Firebase App Check, so they come from the genuine app on a real device. Reports escalate from a warning to a suspension to a ban, and a person reviews every automatic ban.</p></div>
-      <div class="dec rv"><h3>No ads. No tracking.</h3><p>Outnerd has no ads and never reads the advertising identifier. In the EEA, usage analytics wait for an explicit yes, and they stay off for players under 16.</p></div>
-      <div class="dec rv"><h3>Small things, done properly.</h3><p>League codes are six characters and never use 0, O, 1 or I, so nobody mistypes a friend's code. Free players get 5 duels a day; Pro gets 30, with Apple handling every payment.</p></div>
-    </div>
-    <div class="stack rv"><b>Built with</b><span>Firebase and Google Cloud</span><span>App Attest</span><span>RevenueCat</span><span>Sign in with Apple and Google</span></div>
+    <p class="kicker rv">For the people who play</p>
+    <h2 class="disp rv" id="promiseH">Made for the people who play.</h2>
+    <ol class="promises">
+      <li class="rv"><div class="pl"><h3>Your pace.</h3><p>Stitchwell has no timers. Stitch one corner on the bus, or a whole picture on a slow Sunday.</p></div><div class="proof"><span class="hoop" aria-hidden="true"></span><span class="tags"><img src="stitchwell/icon-256.webp" alt="Stitchwell" width="40" height="40"></span></div></li>
+      <li class="rv"><div class="pl"><h3>Better together.</h3><p>Vuxa is free for up to 8 players, and friends join from any browser with a link or QR code. Outnerd leagues share a six-letter code that never uses 0, O, 1 or I, so nobody mistypes a friend's.</p></div><div class="proof"><span class="code" aria-hidden="true"><i>K</i><i>7</i><i>P</i><i>W</i><i>Q</i><i>3</i></span><span class="tags"><img src="vuxa/icon-256.webp" alt="Vuxa" width="40" height="40"><img src="outnerd/icon-256.webp" alt="Outnerd" width="40" height="40"></span></div></li>
+      <li class="rv"><div class="pl"><h3>Fair, and no waiting.</h3><p>In Outnerd, every rival is a recorded run, so a duel starts in seconds at any hour. No ads, and a real person reviews every automatic ban.</p></div><div class="proof"><span class="clock70" aria-hidden="true">70s</span><span class="tags"><img src="outnerd/icon-256.webp" alt="Outnerd" width="40" height="40"></span></div></li>
+    </ol>
   </div>
 </section>
 
 <section class="nightfall" aria-labelledby="nightH">
   <div class="inner">
     <div>
-    <h2 class="disp rv" id="nightH">Most hunters miss. She mostly doesn't.</h2>
-    <div class="duel rv"><div class="her"><b>6 in 10</b><span>Black-footed cat: hunts that land</span></div><div><b>1 in 4</b><span>Lion</span></div></div>
-    <p class="rv">Africa's smallest wild cat hunts all night and lands more often than any other cat. That's the standard gyra is named after.</p>
-    <a class="btn rv" href="play/index.html">Can you out&#8209;hunt her? <span aria-hidden="true">→</span></a>
+    <h2 class="disp rv" id="nightH">She does her best work at night.</h2>
+    <p class="rv">Shine your light on her. Then try her game: a one-minute hunt for fireflies in the grass, right here in your browser.</p>
+    <a class="btn rv" href="play/index.html">Play: catch fireflies <span aria-hidden="true">→</span></a>
     </div>
     <figure class="torch rv" id="torch">
       <img src="assets/img/gyra-portrait.webp" srcset="assets/img/gyra-portrait-sm.webp 520w, assets/img/gyra-portrait.webp 880w" sizes="(max-width: 900px) 88vw, 42vw" width="880" height="880" loading="lazy" decoding="async" alt="Screen-print portrait of a black-footed cat in dry grass at night: banded throat, spotted coat, small rounded ears, her eyes shining in torchlight.">
@@ -116,18 +152,7 @@
   </div>
 </section>
 
-<section class="paper ink colo-wrap" aria-labelledby="coloH">
-  <div class="wrap colo">
-    <div><p class="kicker rv">Colophon</p><h2 class="disp rv" id="coloH">How this page is made.</h2></div>
-    <dl class="rv">
-      <dt id="cBlades">52,000</dt><dd>blades of grass, drawn live in raw WebGL2. No frameworks: the whole field is about 8 KB of code.</dd>
-      <dt>1 frame</dt><dd>A printed still paints first; the live field fades in once it's ready, and pauses whenever it's out of sight.</dd>
-      <dt>Self-tuning</dt><dd>If your device struggles, it draws fewer blades rather than dropping frames. Phones get a lighter field at 30 fps.</dd>
-      <dt>Still</dt><dd>With reduced motion on, the wind stops and nothing moves on its own.</dd>
-      <dt>Nothing else</dt><dd>No cookies, no analytics, no requests to other companies' servers. One typeface: Archivo.</dd>
-    </dl>
-  </div>
-</section>
+
 </main>
 
 <footer class="foot" id="hello" aria-labelledby="helloH">
@@ -136,8 +161,8 @@
   <a class="mail rv" href="mailto:hello@gyra.io">hello@gyra.io</a>
   <div class="rv" style="margin-top:20px"><button class="btn bone" type="button" id="copyMail">Copy address</button></div>
   <nav aria-label="Footer">
-    <div><a href="#apps">Apps</a><a href="outnerd/index.html">Outnerd</a><a href="play/index.html">Play</a><a href="support/index.html">Support</a><a href="privacy/index.html">Privacy</a><a href="terms/index.html">Terms</a></div>
-    <small>© 2026 gyra. Named for the black-footed cat, the "anthill tiger".</small>
+    <div><a href="#apps">Games</a><a href="outnerd/index.html">Outnerd</a><a href="stitchwell/index.html">Stitchwell</a><a href="https://joinvuxa.com">Vuxa</a><a href="play/index.html">Play</a><a href="support/index.html">Support</a><a href="privacy/index.html">Privacy</a><a href="terms/index.html">Terms</a><a href="outnerd/built/index.html">Studio notes</a></div>
+    <small>© 2026 gyra. Named for the black-footed cat. Made by hand: no cookies, no trackers.</small>
   </nav>
 </footer>
 <script type="module" src="assets/home.js"></script>
