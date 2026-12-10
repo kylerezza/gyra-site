@@ -28,7 +28,7 @@ const SKY_VS = `#version 300 es
 out vec2 vN; void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vN = p * 2.0 - 1.0; gl_Position = vec4(vN, 0.0, 1.0); }`;
 const SKY_FS = `#version 300 es
 precision highp float; in vec2 vN; out vec4 o;
-uniform vec3 uR, uU, uF, uBands[8], uGnd, uSun, uMoon; uniform vec2 uTan; uniform float uNight, uMoonV, uSunV, uTime, uSunHover; uniform sampler2D uGrain;
+uniform vec3 uR, uU, uF, uBands[8], uGnd, uSun, uMoon; uniform vec2 uTan; uniform float uNight, uMoonV, uSunV, uTime, uSunHover, uCloud, uFlash, uBoltX, uMeteor; uniform vec4 uTorch; uniform sampler2D uGrain, uNoise;
 float hash(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main(){
   vec3 d = normalize(uF + vN.x * uTan.x * uR + vN.y * uTan.y * uU); float y = d.y;
@@ -46,14 +46,32 @@ void main(){
   float h = hash(floor(d * 300.0));
   c = mix(c, vec3(.984, .945, .863), step(.9972, h) * smoothstep(.03, .3, y) * uNight * (.6 + .4 * sin(uTime * (1.0 + h * 3.0) + h * 40.0)) * (1.0 - step(md, mR * 2.5) * uMoonV));
   // shooting stars: one every few seconds at night, a short printed streak
-  float slot = floor(uTime / 4.7), ph = fract(uTime / 4.7);
+  float per = mix(4.7, 1.1, uMeteor), slot = floor(uTime / per), ph = fract(uTime / per);
   vec2 s0 = vec2(hash(vec3(slot, 1.0, 2.0)) * 1.6 - .8, .28 + hash(vec3(slot, 3.0, 4.0)) * .3);
   vec2 sv = normalize(vec2(-.8 + hash(vec3(slot, 5.0, 6.0)) * .4, -.45)) * .55;
   vec2 head = s0 + sv * ph, tail = head - sv * .22; vec2 pa = d.xy - tail, ba = head - tail;
   float hh = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); float sdist = length(pa - ba * hh);
-  float on = step(ph, .16) * smoothstep(.55, .85, uNight) * step(.5, hash(vec3(slot, 7.0, 8.0))) * step(.05, y);
+  float on = step(ph, .16 + uMeteor * .2) * smoothstep(.55, .85, uNight) * step(.5 - uMeteor * .5, hash(vec3(slot, 7.0, 8.0))) * step(.05, y) * (1.0 - uCloud);
   c = mix(c, vec3(.984, .945, .863), (1.0 - smoothstep(.0012, .0035, sdist)) * hh * on);
+  // printed storm clouds: two flat inks, lit along the edge by the sun, the moon, or lightning
+  if (uCloud > .01 && y > -.02) {
+    vec2 cp = d.xz / max(y + .06, .06) * .055;
+    float v = texture(uNoise, cp + vec2(uTime * .006, uTime * .002)).r * .7 + texture(uNoise, cp * 2.3 - vec2(uTime * .011, 0)).r * .3;
+    float thr = 1.02 - uCloud * .62, body = step(thr, v), edge = body * (1.0 - step(thr + .05, v));
+    vec3 cd = mix(uBands[5] * .42, vec3(.086, .067, .059), .35 + uNight * .25), ce = mix(uBands[1], vec3(.949, .831, .541), .35 * (1.0 - uNight));
+    c = mix(c, cd, body * smoothstep(-.02, .04, y)); c = mix(c, ce, edge * .85 * smoothstep(-.02, .04, y));
+    c = mix(c, vec3(.82, .80, .98), body * uFlash * .65);
+  }
+  // lightning: a jagged printed bolt from the cloud base to the horizon
+  { float sx = vN.x, sy = d.y, yy = clamp((.36 - sy) / .36, 0.0, 1.0) * 7.0, i0 = floor(yy), f = fract(yy);
+    float x0 = uBoltX + (hash(vec3(i0, uBoltX * 13.0, 1.0)) - .5) * .11 * min(i0, 1.0), x1 = uBoltX + (hash(vec3(i0 + 1.0, uBoltX * 13.0, 1.0)) - .5) * .11;
+    float dx = abs(sx - mix(x0, x1, f)), on = step(0.0, sy) * step(sy, .36) * step(.5, uFlash);
+    c = mix(c, mix(c, vec3(.86, .84, 1.0), .6), (1.0 - smoothstep(.004, .03, dx)) * on);
+    c = mix(c, vec3(.984, .945, .863), (1.0 - smoothstep(.003, .006, dx)) * on); }
+  c = mix(c, mix(c, vec3(.86, .84, 1.0), .5), uFlash * .45 * step(0.0, y));
   if (y < 0.0) c = mix(uGnd, uGnd * .72, step(y, -.1));
+  { float tl = length(gl_FragCoord.xy - uTorch.xy); float L = (step(tl, uTorch.z * .55) * .55 + step(tl, uTorch.z) * .45) * uTorch.w * step(y, 0.0);
+    c = mix(c, c * 2.6 + vec3(.16, .12, .05), L * .7); }
   c *= .94 + .12 * texture(uGrain, gl_FragCoord.xy / 64.0 + vec2(floor(uTime * 12.0) * .37, 0)).r;
   o = vec4(c, 1.0);
 }`;
@@ -79,7 +97,7 @@ void main(){
 }`;
 const GRASS_FS = `#version 300 es
 precision highp float; in float vH, vShade, vSide, vDist; out vec4 o;
-uniform vec3 uInk, uTip, uRim, uFar, uMid; uniform float uRimK, uTime; uniform sampler2D uGrain;
+uniform vec3 uInk, uTip, uRim, uFar, uMid; uniform float uRimK, uTime, uFlash; uniform vec4 uTorch; uniform sampler2D uGrain;
 void main(){
   vec3 c = uInk;
   c = mix(c, uMid, step(14.0, vDist + (vShade - .5) * 3.0));
@@ -88,6 +106,9 @@ void main(){
   float fw = fwidth(vSide);
   float rim = smoothstep(.5 - fw * 1.8, .5 - fw * .7, vSide) * step(.35, vH) * (1.0 - step(18.0, vDist));
   c = mix(c, uRim, rim * uRimK);
+  { float tl = length(gl_FragCoord.xy - uTorch.xy); float L = (step(tl, uTorch.z * .55) * .55 + step(tl, uTorch.z) * .45) * uTorch.w;
+    vec3 lit = mix(vec3(.55, .42, .22), vec3(.95, .82, .55), step(.7, vH)); c = mix(c, mix(c, lit, .75), L * (.35 + .65 * vH)); }
+  c = mix(c, mix(c, vec3(.75, .74, .95), .55), uFlash * .6 * step(.6, vH));
   c *= .94 + .12 * texture(uGrain, gl_FragCoord.xy / 64.0 + vec2(floor(uTime * 12.0) * .37, 0)).r;
   o = vec4(c, 1.0);
 }`;
@@ -104,6 +125,14 @@ void main(){
     top = max(top, base + pow(clamp(tri, 0.0, 1.0), 2.4) * hgt); }
   if (uv.y > top) discard; o = vec4(uInk, 1.0);
 }`;
+const RAIN_FS = `#version 300 es
+precision highp float; in vec2 vN; out vec4 o; uniform float uTime, uAspect, uRain;
+float h1(float x){ return fract(sin(x * 91.17) * 43758.5453); }
+float layer(vec2 uv, float n, float sp, float len){ vec2 q = vec2(uv.x * uAspect + uv.y * .22, uv.y); float col = floor(q.x * n), fx = fract(q.x * n);
+  float hh = h1(col); float yy = fract(q.y * (1.2 + hh) + uTime * sp * (.8 + hh * .5) + hh * 7.0);
+  return step(fx, .09) * step(yy, len) * step(hh, uRain * 1.1); }
+void main(){ vec2 uv = vN * .5 + .5; float a = layer(uv, 70.0, 1.6, .16) * .5 + layer(uv + .37, 140.0, 1.1, .1) * .3;
+  float k = a * uRain; o = vec4(vec3(.86, .84, .95) * k + vec3(.03, .025, .06) * .0, k + uRain * .12) * vec4(1, 1, 1, 1); o.rgb += vec3(0) ; }`;
 const PT_VS = `#version 300 es
 layout(location = 0) in vec4 aP; uniform mat4 uVP; uniform float uTime, uNight, uDpr; out float vA; out float vN;
 void main(){ gl_Position = uVP * vec4(aP.xyz, 1.0); float dist = max(gl_Position.w, .3);
@@ -116,11 +145,21 @@ void main(){ vec2 q = gl_PointCoord - .5; float r = length(q); float core = smoo
   float a = (vN > .5 ? core * core + smoothstep(.2, .0, r) : smoothstep(.5, .3, r)) * vA * (vN > .5 ? 1.0 : .55);
   o = vec4(c * a, a); }`;
 const SPR_VS = `#version 300 es
-layout(location = 0) in vec2 aQ; uniform mat4 uVP; uniform vec3 uPos, uR; uniform vec2 uSize; out vec2 vUv;
-void main(){ vec3 wp = uPos + uR * (aQ.x - .5) * uSize.x + vec3(0, 1, 0) * aQ.y * uSize.y; vUv = vec2(aQ.x, 1.0 - aQ.y); gl_Position = uVP * vec4(wp, 1.0); }`;
+layout(location = 0) in vec2 aQ; uniform mat4 uVP; uniform vec3 uPos, uR; uniform vec2 uSize; uniform float uFlip, uRot; out vec2 vUv; out float vY;
+void main(){ vec2 q = vec2(aQ.x - .5, aQ.y - .5) * uSize; float cr = cos(uRot), sr = sin(uRot); q = vec2(q.x * cr - q.y * sr, q.x * sr + q.y * cr);
+  vec3 wp = uPos + uR * q.x + vec3(0, 1, 0) * (q.y + uSize.y * .5); vY = wp.y;
+  vUv = vec2(uFlip > .5 ? 1.0 - aQ.x : aQ.x, 1.0 - aQ.y); gl_Position = uVP * vec4(wp, 1.0); }`;
 const SPR_FS = `#version 300 es
-precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform float uA;
-void main(){ vec4 t = texture(uTex, vUv); if (t.a * uA < .5) discard; o = vec4(t.rgb / max(t.a, 1e-3), 1.0); }`;
+precision highp float; in vec2 vUv; in float vY; out vec4 o; uniform sampler2D uTex; uniform float uA, uLit, uClip, uEyeK, uFlash; uniform vec3 uAmb; uniform vec4 uTorch, uEyes; uniform vec2 uSize;
+void main(){ vec4 t = texture(uTex, vUv); if (t.a * uA < .5 || (uClip > .5 && vY < 0.0)) discard; vec3 c = t.rgb / max(t.a, 1e-3);
+  if (uLit > .5) {
+    float tl = length(gl_FragCoord.xy - uTorch.xy); float L = (step(tl, uTorch.z * .55) * .55 + step(tl, uTorch.z) * .45) * uTorch.w;
+    c = c * (uAmb + (1.0 - uAmb) * L) + c * uFlash * .6;
+    vec2 ar = vec2(uSize.x / uSize.y, 1.0); float e = min(length((vUv - uEyes.xy) * ar), length((vUv - uEyes.zw) * ar));
+    float g = (1.0 - smoothstep(.012, .026, e)) * uEyeK; c = mix(c, vec3(.85, 1.0, .35), g);
+    c = mix(c, vec3(.98, 1.0, .85), (1.0 - smoothstep(.0, .008, e)) * uEyeK);
+  }
+  o = vec4(c, 1.0); }`;
 
 /* ---------- tiny math ---------- */
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -143,7 +182,7 @@ export function createField(canvas, opts = {}) {
   const gl = canvas.getContext('webgl2', { antialias: !mobile, alpha: false, powerPreference: 'high-performance' });
   if (!gl) return null;
   const prog = (vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null } gl.attachShader(p, s) } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(p)); return null } const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = gl.getUniformLocation(p, a.name) } return { p, u } };
-  const sky = prog(SKY_VS, SKY_FS), grass = prog(GRASS_VS, GRASS_FS), spr = prog(SPR_VS, SPR_FS), fg = prog(SKY_VS, FG_FS), pts = prog(PT_VS, PT_FS);
+  const sky = prog(SKY_VS, SKY_FS), grass = prog(GRASS_VS, GRASS_FS), spr = prog(SPR_VS, SPR_FS), fg = prog(SKY_VS, FG_FS), pts = prog(PT_VS, PT_FS), rain = prog(SKY_VS, RAIN_FS);
   if (!sky || !grass || !spr || !fg) return null;
   const noiseT = tex(gl, 128, 128, valueNoise(128)), grainT = tex(gl, 64, 64, grainNoise(64));
 
@@ -170,13 +209,13 @@ export function createField(canvas, opts = {}) {
 
   // sprites: her silhouette, rasterised from SVG, standing in the world so grass can hide her feet
   const sprites = [];
-  function sprite(svg, pos, size) {
-    const s = { pos, size, a: 1, t: null, ready: false }, img = new Image();
+  function sprite(svg, pos, size, o = {}) {
+    const s = { pos, size, a: 1, t: null, ready: false, flip: 0, rot: 0, lit: !!o.lit, clip: !!o.clip, eyes: o.eyes || [0, 0, 0, 0], eyeK: 0 }, img = new Image();
     img.onload = () => { s.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, s.t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); s.ready = true };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); sprites.push(s); return s;
+    img.src = svg.startsWith('<') ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : svg; sprites.push(s); return s;
   }
 
-  const state = { p: 0, pc: 0, mx: 0, my: 0, hover: false, look: [0, 0], t: 0, count: MAX, active: true, cam: null };
+  const state = { p: 0, pc: 0, mx: 0, my: 0, hover: false, look: [0, 0], t: 0, count: MAX, active: true, cam: null, pOn: true, cloud: 0, rain: 0, wind: 1, flash: 0, boltX: 0, meteor: 0, torch: [0, 0, 0, 0], amb: [.16, .15, .3], up: null };
   const trail = new Float32Array(32); let trI = 0, trLast = 0, px = null, py = null;
   function ground(nx, ny) { const c = state.cam; if (!c) return null; const d = norm([0, 1, 2].map(i => c.F[i] + nx * c.tanX * c.R[i] + ny * c.tanY * c.U[i])); if (d[1] >= -1e-3) return null; const t = -c.eye[1] / d[1]; return [c.eye[0] + d[0] * t, c.eye[2] + d[2] * t] }
   function pointer(x, y) {
@@ -208,13 +247,15 @@ export function createField(canvas, opts = {}) {
     state.pc = RM ? state.p : lerp(state.pc, state.p, 1 - Math.pow(.0009, dt));
     const p = state.pc, K = keyAt(p);
     const tx = state.hover ? state.mx : 0, ty = state.hover ? state.my : 0; state.look[0] = lerp(state.look[0], tx, RM ? 1 : .04); state.look[1] = lerp(state.look[1], ty, RM ? 1 : .04);
-    const sink = ss(clamp((p - .2) / .2)) * .22, up = ss(clamp((p - .5) / .15)) - ss(clamp((p - .72) / .12)) * .6;
+    const sink = ss(clamp((p - .2) / .2)) * .22, up = opts.up ? opts.up(p) : ss(clamp((p - .5) / .15)) - ss(clamp((p - .72) / .12)) * .6;
     const eye = [state.look[0] * .25, .66 - sink + up * .05, 6 - p * 9];
     const target = [state.look[0] * 1.2, (opts.lookY ?? 2.9) - sink * .5 + state.look[1] * .25 + up * 2.2, eye[2] - 20];
     const portrait = W < H, C = viewProj(eye, target, (portrait ? 62 : 42) * Math.PI / 180, W / H, .05, 200); C.eye = eye; state.cam = C;
     const el = K.sunEl * Math.PI / 180; sunD.splice(0, 3, ...norm([opts.sunX ?? (portrait ? .1 : .3), Math.sin(el), -Math.cos(el)]));
-    const moonV = ss(clamp((p - .44) / .14)), mel = lerp(-6, portrait ? 34 : 13, moonV) * Math.PI / 180; moonD.splice(0, 3, ...norm([opts.moonX ?? (portrait ? .2 : .4), Math.sin(mel), -Math.cos(mel)]));
+    const moonV = ss(clamp((p - .44) / .14)), mel = lerp(-6, portrait ? 30 : 13, moonV) * Math.PI / 180; moonD.splice(0, 3, ...norm([opts.moonX ?? (portrait ? .34 : .4), Math.sin(mel), -Math.cos(mel)]));
     for (let i = 0; i < 8; i++) trail[i * 4 + 3] = Math.max(0, trail[i * 4 + 3] - dt * 1.6);
+    state.flash = Math.max(0, state.flash - dt * 2.4);
+    const TX = state.torch[0] * dpr, TY = (H - state.torch[1]) * dpr, TR = state.torch[2] * dpr, TW = RM ? Math.min(1, state.torch[3]) : state.torch[3];
     { const sp = project(eye[0] + sunD[0] * 100, eye[1] + sunD[1] * 100, eye[2] + sunD[2] * 100); const px2 = (state.mx * .5 + .5) * W, py2 = (-state.my * .5 + .5) * H;
       const over = state.hover && !sp.behind && Math.hypot(px2 - sp.x, py2 - sp.y) < Math.min(W, H) * .16 ? 1 : 0; state.sunHover = lerp(state.sunHover || 0, over, .08); state.sunScreen = sp; }
     frameCb && frameCb(state, K, dt);
@@ -223,18 +264,18 @@ export function createField(canvas, opts = {}) {
     gl.disable(gl.DEPTH_TEST); gl.useProgram(sky.p); gl.bindVertexArray(emptyVao); const U = sky.u;
     gl.uniform3fv(U.uR, C.R); gl.uniform3fv(U.uU, C.U); gl.uniform3fv(U.uF, C.F); gl.uniform2f(U.uTan, C.tanX, C.tanY);
     for (let i = 0; i < 8; i++) bands.set(mixOK(K.hor, K.top, i / 7), i * 3); gl.uniform3fv(U.uBands, bands);
-    gl.uniform3fv(U.uGnd, K.gnd); gl.uniform3fv(U.uSun, sunD); gl.uniform3fv(U.uMoon, moonD); gl.uniform1f(U.uNight, K.night); gl.uniform1f(U.uMoonV, moonV); gl.uniform1f(U.uSunV, 1 - ss(clamp((p - .22) / .1))); gl.uniform1f(U.uTime, RM ? 0 : state.t); gl.uniform1f(U.uSunHover, state.sunHover || 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, grainT); gl.uniform1i(U.uGrain, 1);
+    gl.uniform3fv(U.uGnd, K.gnd); gl.uniform3fv(U.uSun, sunD); gl.uniform3fv(U.uMoon, moonD); gl.uniform1f(U.uNight, K.night); gl.uniform1f(U.uMoonV, moonV); gl.uniform1f(U.uSunV, 1 - ss(clamp((p - .22) / .1))); gl.uniform1f(U.uTime, RM ? 0 : state.t); gl.uniform1f(U.uSunHover, state.sunHover || 0); gl.uniform1f(U.uCloud, state.cloud); gl.uniform1f(U.uFlash, state.flash); gl.uniform1f(U.uBoltX, state.boltX); gl.uniform1f(U.uMeteor, state.meteor); gl.uniform4f(U.uTorch, TX, TY, TR, TW);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, grainT); gl.uniform1i(U.uGrain, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseT); gl.uniform1i(U.uNoise, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // grass
     gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(grass.p); gl.bindVertexArray(vao); const G = grass.u;
-    gl.uniformMatrix4fv(G.uVP, false, C.M); gl.uniform1f(G.uTime, RM ? 0 : state.t); gl.uniform4f(G.uRipple, ripple[0], ripple[1], ripple[2], ripple[3]); gl.uniform1f(G.uWind, RM ? 0 : 1); gl.uniform3fv(G.uCam, eye); gl.uniform4fv(G.uTrail, trail);
+    gl.uniformMatrix4fv(G.uVP, false, C.M); gl.uniform1f(G.uTime, RM ? 0 : state.t); gl.uniform4f(G.uRipple, ripple[0], ripple[1], ripple[2], ripple[3]); gl.uniform1f(G.uWind, RM ? 0 : state.wind); gl.uniform1f(G.uFlash, state.flash); gl.uniform4f(G.uTorch, TX, TY, TR, TW); gl.uniform3fv(G.uCam, eye); gl.uniform4fv(G.uTrail, trail);
     const lv = K.night > .5 ? moonD : sunD, ll = Math.hypot(lv[0], lv[2]) || 1; gl.uniform2f(G.uLight, lv[0] / ll, lv[2] / ll);
     gl.uniform3f(G.uInk, .086, .067, .059); gl.uniform3fv(G.uTip, K.tip); gl.uniform3fv(G.uRim, K.rim); gl.uniform3fv(G.uFar, K.far); gl.uniform3fv(G.uMid, K.mid); gl.uniform1f(G.uRimK, K.rimK);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseT); gl.uniform1i(G.uNoise, 0); gl.uniform1i(G.uGrain, 1);
     gl.drawElementsInstanced(gl.TRIANGLES, bi.length, gl.UNSIGNED_SHORT, 0, state.count);
     // sprites
-    if (!RM && NP) {
+    if (!RM && NP && state.pOn) {
       const night = K.night > .5, mxp = (state.mx * .5 + .5) * W, myp = (-state.my * .5 + .5) * H;
       const spawn = i => { PP[i * 4] = eye[0] + (Math.random() - .5) * 12; PP[i * 4 + 1] = .15 + Math.random() * 1.6; PP[i * 4 + 2] = eye[2] - 1.5 - Math.random() * 11; PP[i * 4 + 3] = Math.random(); PV.fill(0, i * 3, i * 3 + 3) };
       if (!pInit) { for (let i = 0; i < NP; i++) spawn(i); pInit = true }
@@ -254,11 +295,15 @@ export function createField(canvas, opts = {}) {
       gl.drawArrays(gl.POINTS, 0, NP); gl.depthMask(true); gl.disable(gl.BLEND);
     }
     if (sprites.length) { gl.useProgram(spr.p); gl.bindVertexArray(svao); const S = spr.u; gl.uniformMatrix4fv(S.uVP, false, C.M); gl.uniform3fv(S.uR, C.R);
-      for (const s of sprites) { if (!s.ready || s.a <= 0) continue; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.t); gl.uniform1i(S.uTex, 2); gl.uniform3fv(S.uPos, s.pos); gl.uniform2fv(S.uSize, s.size); gl.uniform1f(S.uA, s.a); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) } }
+      gl.uniform4f(S.uTorch, TX, TY, TR, TW); gl.uniform3fv(S.uAmb, state.amb); gl.uniform1f(S.uFlash, state.flash);
+      for (const s of sprites) { if (!s.ready || s.a <= 0) continue; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, s.t); gl.uniform1i(S.uTex, 2); gl.uniform3fv(S.uPos, s.pos); gl.uniform2fv(S.uSize, s.size); gl.uniform1f(S.uA, s.a);
+        gl.uniform1f(S.uFlip, s.flip ? 1 : 0); gl.uniform1f(S.uRot, s.rot); gl.uniform1f(S.uLit, s.lit ? 1 : 0); gl.uniform1f(S.uClip, s.clip ? 1 : 0); gl.uniform4fv(S.uEyes, s.eyes); gl.uniform1f(S.uEyeK, s.eyeK); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4) } }
+    if (state.rain > .01 && rain) { gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(rain.p); gl.bindVertexArray(emptyVao);
+      gl.uniform1f(rain.u.uTime, RM ? 0 : state.t); gl.uniform1f(rain.u.uAspect, W / H); gl.uniform1f(rain.u.uRain, state.rain); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND) }
     gl.disable(gl.DEPTH_TEST); gl.useProgram(fg.p); gl.bindVertexArray(emptyVao); gl.uniform1f(fg.u.uTime, RM ? 0 : state.t); gl.uniform1f(fg.u.uAspect, W / H); gl.uniform1f(fg.u.uH, opts.fgH ?? (portrait ? .05 : .07)); gl.uniform3f(fg.u.uInk, .086, .067, .059); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);
     if (firstCb) { firstCb(); firstCb = null }
   }
   requestAnimationFrame(frame);
-  return { state, project, sprite, ground, setProgress(p) { state.p = clamp(p) }, jump(p) { state.p = state.pc = clamp(p) }, onFrame(cb) { frameCb = cb }, keyAt, sunDir: sunD, moonDir: moonD, max: MAX, setActive(a) { state.active = a } };
+  return { state, project, sprite, ground, setProgress(p) { state.p = clamp(p) }, jump(p) { state.p = state.pc = clamp(p) }, onFrame(cb) { frameCb = cb }, keyAt, sunDir: sunD, moonDir: moonD, max: MAX, setActive(a) { state.active = a }, strike(nx) { state.flash = 1; state.boltX = nx } };
 }

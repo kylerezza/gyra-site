@@ -77,7 +77,7 @@ def page(title: str, body: str, depth: int, crumbs: list[tuple[str, str]], colou
   <a class="mark" href="{up}index.html" aria-label="gyra home"><i></i>gyra</a>
   <a class="l" href="{up}index.html#apps">Apps</a>
   <a class="l" href="{up}index.html#meet"><span class="lg">Meet gyra</span><span class="sm">Meet</span></a>
-  <a class="l" href="{up}play/index.html">Play</a>
+  <a class="l" href="{up}index.html#play">Play</a>
   <a class="l" href="{up}index.html#hello">Hello</a>
 </header>
 <main id="main">
@@ -94,7 +94,7 @@ def page(title: str, body: str, depth: int, crumbs: list[tuple[str, str]], colou
 </main>
 <footer class="foot-s">
   <nav aria-label="Footer">
-    <div><a href="{up}index.html#apps">Games</a><a href="{up}outnerd/index.html">Outnerd</a><a href="{up}stitchwell/index.html">Stitchwell</a><a href="https://joinvuxa.com">Vuxa</a><a href="{up}play/index.html">Play</a><a href="{up}support/index.html">Support</a><a href="{up}privacy/index.html">Privacy</a><a href="{up}terms/index.html">Terms</a><a href="{up}outnerd/built/index.html">Studio notes</a></div>
+    <div><a href="{up}index.html#apps">Games</a><a href="{up}outnerd/index.html">Outnerd</a><a href="{up}stitchwell/index.html">Stitchwell</a><a href="https://joinvuxa.com">Vuxa</a><a href="{up}index.html#play">Play</a><a href="{up}support/index.html">Support</a><a href="{up}privacy/index.html">Privacy</a><a href="{up}terms/index.html">Terms</a><a href="{up}outnerd/built/index.html">Studio notes</a></div>
     <small>&copy; 2026 {e(PUBLISHER)}. Named for the black-footed cat. Made by hand: no cookies, no trackers.</small>
   </nav>
 </footer>

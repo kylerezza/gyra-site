@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gyra · a one-person iOS studio</title>
-<meta name="description" content="gyra is a one-person iOS studio with three apps on the App Store: Outnerd, Stitchwell and Vuxa. Designed, built and run solo.">
+<meta name="description" content="gyra is a one-person iOS studio making free games: Vuxa, the live party quiz, plus Outnerd and Stitchwell. Designed, built and run solo.">
 <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316110f'/%3E%3Cellipse cx='11' cy='16' rx='3.6' ry='2.6' fill='%23d9ff3b'/%3E%3Cellipse cx='21' cy='16' rx='3.6' ry='2.6' fill='%23d9ff3b'/%3E%3C/svg%3E">
@@ -16,21 +16,22 @@
   <a class="mark" href="index.html" aria-label="gyra home"><i></i>gyra</a>
   <a class="l" href="#apps">Apps</a>
   <a class="l" href="#meet"><span class="lg">Meet gyra</span><span class="sm">Meet</span></a>
-  <a class="l" href="play/index.html">Play</a>
+  <a class="l" href="#play">Play</a>
   <a class="l" href="#hello">Hello</a>
 </header>
 
+<a class="vpill" href="#apps" aria-label="Vuxa, free on the App Store. See the apps."><img src="vuxa/icon-256.webp" alt="" width="28" height="28"><span><b>Vuxa</b> · the party quiz, free</span></a>
 <main id="main">
 <section class="hero" aria-labelledby="h1">
   <div>
-    <p class="who rv"><b>gyra is a one-person studio making free games for iPhone and iPad:</b> a 1v1 trivia duel, a calm cross-stitch game and a party quiz for groups.</p>
+    <p class="who rv"><b>gyra is a one-person studio making free games for iPhone and iPad.</b> Start with Vuxa: it turns any night in into a live quiz show.</p>
     <h1 class="disp rv" id="h1">Weighs a bag of sugar. Out‑hunts a lion.</h1>
-    <div class="ctas rv"><a class="btn" href="#apps">See the games <span aria-hidden="true">↓</span></a><a class="btn bone" href="play/index.html">Play a 1-minute game</a></div>
+    <div class="ctas rv"><a class="btn" href="#apps">See the games <span aria-hidden="true">↓</span></a><a class="btn bone" href="#play">Play a 1-minute game</a></div>
   </div>
   <div></div>
-  <a class="now rv" href="#apps" aria-label="Three apps on the App Store: Outnerd, Stitchwell and Vuxa. See the apps.">
-    <span class="icos" aria-hidden="true"><img src="outnerd/icon-256.webp" alt="" width="52" height="52"><img src="stitchwell/icon-256.webp" alt="" width="52" height="52"><img src="vuxa/icon-256.webp" alt="" width="52" height="52"></span>
-    <span><small>Live on the App Store</small><b>Three apps, one maker</b><span>Outnerd, Stitchwell and Vuxa.</span></span>
+  <a class="now rv" href="#apps" aria-label="Vuxa, the live party quiz, plus Outnerd and Stitchwell. Free on the App Store. See the apps.">
+    <span class="icos" aria-hidden="true"><img src="vuxa/icon-256.webp" alt="" width="52" height="52"><img src="outnerd/icon-256.webp" alt="" width="52" height="52"><img src="stitchwell/icon-256.webp" alt="" width="52" height="52"></span>
+    <span><small>Free on the App Store</small><b>Vuxa: your party, as a quiz show</b><span>Plus Outnerd and Stitchwell.</span></span>
   </a>
 </section>
 
@@ -40,7 +41,7 @@
       <div><p class="kicker rv">Meet gyra</p><h2 class="disp rv" id="meetH">Which cat lands the most hunts?</h2></div>
       <p class="lede rv">gyra (guy-ruh) is named for a real cat. <span class="ask">Tap the one you think wins.</span></p>
     </div>
-    <div class="arena">
+    <div class="meet-arena">
       <ol class="lineup" id="lineup">
         <li data-cat="tiger" style="--h:0.706;--ar:1.542;--i:0">
           <button type="button" aria-label="Tiger"><img src="assets/cats/tiger.webp" alt="" width="734" height="476" loading="lazy" decoding="async"></button>
@@ -74,84 +75,76 @@
   </div>
 </section>
 
+<section class="journey" id="night" aria-label="One night with gyra">
+  <div class="beat" data-beat="wind"><div class="cap rv">
+    <p class="kicker">Dusk</p><h2 class="disp">The wind picks up.</h2>
+    <p>She wakes in an old termite mound. In Afrikaans her name means <i>anthill tiger</i>.</p></div></div>
+  <div class="beat" data-beat="storm"><div class="cap rv">
+    <p class="kicker">Storm</p><h2 class="disp">Then the rain comes.</h2>
+    <p><span class="fine">Click the sky</span><span class="coarse">Tap the sky</span> to call the lightning.</p></div></div>
+  <div class="beat" data-beat="clear"><div class="cap rv">
+    <p class="kicker">Night</p><h2 class="disp">The sky clears. She sets out.</h2>
+    <p>Tonight she will walk about 8 km and catch up to 14 small animals: about one every 50 minutes.</p></div></div>
+  <div class="beat" data-beat="eyes"><div class="cap rv">
+    <h2 class="disp">She does her best work at night.</h2>
+    <p><span class="fine">Move your light</span><span class="coarse">Drag your light</span> through the grass. Find her eyes.</p></div></div>
+  <div class="beat" data-beat="pounce"><div class="cap rv">
+    <h2 class="disp">Then she pounces.</h2>
+    <p>She lands six hunts in ten. Your turn.</p></div></div>
+</section>
+
+<section class="game" id="play" aria-labelledby="gH">
+  <noscript><div class="nojs"><h2 class="disp">Out-hunt her.</h2><p>The firefly game needs JavaScript.</p></div></noscript>
+</section>
+
 <section class="paper" id="apps" aria-labelledby="appsH">
   <div class="wrap">
     <p class="kicker rv">The apps</p>
-    <h2 class="disp rv" id="appsH">Three games. Pick your mood.</h2>
-    <p class="lede rv">All free to download on the App Store, each one designed, built and run by one person. More are on the way.</p>
+    <h2 class="disp rv" id="appsH">Games for your people.</h2>
+    <p class="lede rv">Free on the App Store. Each one designed, built and run by one person.</p>
     <div class="apps3">
-      <!-- One card per live app. Copy an <article> to add the next one (icon-256.webp, shot-1/2.webp in static/<slug>/). -->
-      <article class="app rv" style="--c:#2563c9" aria-labelledby="outnerdH"><span class="mood">Head-to-head</span>
-        <div class="shots" aria-hidden="false">
-          <img src="outnerd/shot-1.webp" alt="Outnerd screenshot: 1v1 trivia, one winner" width="440" height="956" loading="lazy" decoding="async">
-          <img src="outnerd/shot-2.webp" alt="Outnerd screenshot: your crew's own league" width="440" height="956" loading="lazy" decoding="async">
-        </div>
-        <div class="app-body">
-          <img class="app-icon" src="outnerd/icon-256.webp" alt="" width="72" height="72" loading="lazy">
-          <h3 id="outnerdH">Outnerd</h3>
-          <p class="kind">Free · Trivia · iPhone<br>On the App Store since December 2026</p>
-          <p>1v1 trivia duels. Seven questions, one 70-second clock, the same deck for you and your rival. Climb from Bronze to Legend or start a league with your crew.</p>
-          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6832088052">Get it on the App Store</a><p class="quiet"><a href="outnerd/index.html">About</a> · <a href="outnerd/support/index.html">Support</a> · <a href="outnerd/privacy/index.html">Privacy</a></p></div>
-        </div>
-      </article>
-      <article class="app rv" style="--c:#9a3b48" aria-labelledby="stitchwellH"><span class="mood">Calm</span>
-        <div class="shots" aria-hidden="false">
-          <img src="stitchwell/shot-1.webp" alt="Stitchwell screenshot: real cross stitch on your phone" width="440" height="956" loading="lazy" decoding="async">
-          <img src="stitchwell/shot-2.webp" alt="Stitchwell screenshot: fill your wall with finished hoops" width="440" height="956" loading="lazy" decoding="async">
-        </div>
-        <div class="app-body">
-          <img class="app-icon" src="stitchwell/icon-256.webp" alt="" width="72" height="72" loading="lazy">
-          <h3 id="stitchwellH">Stitchwell</h3>
-          <p class="kind">Free · Cross stitch · iPhone and iPad<br>On the App Store since November 2026</p>
-          <p>Cross stitch that feels like real thread: your favourite photo in a wooden hoop, a new picture every day, and no timers.</p>
-          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6834041120">Get it on the App Store</a><p class="quiet"><a href="stitchwell/index.html">About</a> · <a href="stitchwell/support/index.html">Support</a> · <a href="stitchwell/privacy/index.html">Privacy</a></p></div>
-        </div>
-      </article>
-      <article class="app rv" style="--c:#e8743b" aria-labelledby="vuxaH"><span class="mood">Party</span>
-        <div class="shots" aria-hidden="false">
+      <article class="app rv feat" style="--c:#e8743b" aria-labelledby="vuxaH"><span class="mood">Party</span>
+        <div class="shots">
           <img src="vuxa/shot-1.webp" alt="Vuxa screenshot: friends join without the app" width="440" height="956" loading="lazy" decoding="async">
           <img src="vuxa/shot-2.webp" alt="Vuxa screenshot: see who knew it" width="440" height="956" loading="lazy" decoding="async">
         </div>
         <div class="app-body">
           <img class="app-icon" src="vuxa/icon-256.webp" alt="" width="72" height="72" loading="lazy">
           <h3 id="vuxaH">Vuxa</h3>
-          <p class="kind">Free · Party trivia · iPhone and iPad<br>On the App Store since July 2026</p>
-          <p>Turn any hangout into a live quiz party. Up to 8 players free, everyone on their own phone, and guests join from any browser with a link or QR code.</p>
-          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6760774335">Get it on the App Store</a><p class="quiet"><a href="https://joinvuxa.com">joinvuxa.com ↗</a> · <a href="https://joinvuxa.com/support">Support</a> · <a href="https://joinvuxa.com/privacy">Privacy</a></p></div>
+          <p class="kind">Free · Party quiz · iPhone and iPad</p>
+          <p class="pitch">Turn any get-together into a live quiz show: you host on your phone, and friends play along on theirs from a link, no download needed.</p>
+          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6760774335">Get it free on the App Store</a><p class="quiet"><a href="https://joinvuxa.com">joinvuxa.com ↗</a> · <a href="https://joinvuxa.com/support">Support</a> · <a href="https://joinvuxa.com/privacy">Privacy</a></p></div>
+        </div>
+      </article>
+      <article class="app rv" style="--c:#2563c9" aria-labelledby="outnerdH"><span class="mood">Head-to-head</span>
+        <div class="shots">
+          <img src="outnerd/shot-1.webp" alt="Outnerd screenshot: 1v1 trivia, one winner" width="440" height="956" loading="lazy" decoding="async">
+          <img src="outnerd/shot-2.webp" alt="Outnerd screenshot: your crew's own league" width="440" height="956" loading="lazy" decoding="async">
+        </div>
+        <div class="app-body">
+          <img class="app-icon" src="outnerd/icon-256.webp" alt="" width="72" height="72" loading="lazy">
+          <h3 id="outnerdH">Outnerd</h3>
+          <p class="kind">Free · Trivia duels · iPhone</p>
+          <p class="pitch">Prove you know more than your friends in 70-second trivia duels, with a real rival ready the moment you tap play.</p>
+          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6832088052">Get it free on the App Store</a><p class="quiet"><a href="outnerd/index.html">About</a> · <a href="outnerd/support/index.html">Support</a> · <a href="outnerd/privacy/index.html">Privacy</a></p></div>
+        </div>
+      </article>
+      <article class="app rv" style="--c:#9a3b48" aria-labelledby="stitchwellH"><span class="mood">Calm</span>
+        <div class="shots">
+          <img src="stitchwell/shot-1.webp" alt="Stitchwell screenshot: real cross stitch on your phone" width="440" height="956" loading="lazy" decoding="async">
+          <img src="stitchwell/shot-2.webp" alt="Stitchwell screenshot: fill your wall with finished hoops" width="440" height="956" loading="lazy" decoding="async">
+        </div>
+        <div class="app-body">
+          <img class="app-icon" src="stitchwell/icon-256.webp" alt="" width="72" height="72" loading="lazy">
+          <h3 id="stitchwellH">Stitchwell</h3>
+          <p class="kind">Free · Cross stitch · iPhone and iPad</p>
+          <p class="pitch">Turn your favourite photo into a cross stitch you can finish one relaxing stitch at a time, with no timers.</p>
+          <div class="cta"><a class="store" href="https://apps.apple.com/app/id6834041120">Get it free on the App Store</a><p class="quiet"><a href="stitchwell/index.html">About</a> · <a href="stitchwell/support/index.html">Support</a> · <a href="stitchwell/privacy/index.html">Privacy</a></p></div>
         </div>
       </article>
     </div>
   </div>
 </section>
-
-<section class="paper ink" id="promise" aria-labelledby="promiseH">
-  <div class="wrap">
-    <p class="kicker rv">For the people who play</p>
-    <h2 class="disp rv" id="promiseH">Made for the people who play.</h2>
-    <ol class="promises">
-      <li class="rv"><div class="pl"><h3>Your pace.</h3><p>Stitchwell has no timers. Stitch one corner on the bus, or a whole picture on a slow Sunday.</p></div><div class="proof"><span class="hoop" aria-hidden="true"></span><span class="tags"><img src="stitchwell/icon-256.webp" alt="Stitchwell" width="40" height="40"></span></div></li>
-      <li class="rv"><div class="pl"><h3>Better together.</h3><p>Vuxa is free for up to 8 players, and friends join from any browser with a link or QR code. Outnerd leagues share a six-letter code that never uses 0, O, 1 or I, so nobody mistypes a friend's.</p></div><div class="proof"><span class="code" aria-hidden="true"><i>K</i><i>7</i><i>P</i><i>W</i><i>Q</i><i>3</i></span><span class="tags"><img src="vuxa/icon-256.webp" alt="Vuxa" width="40" height="40"><img src="outnerd/icon-256.webp" alt="Outnerd" width="40" height="40"></span></div></li>
-      <li class="rv"><div class="pl"><h3>Fair, and no waiting.</h3><p>In Outnerd, every rival is a recorded run, so a duel starts in seconds at any hour. No ads, and a real person reviews every automatic ban.</p></div><div class="proof"><span class="clock70" aria-hidden="true">70s</span><span class="tags"><img src="outnerd/icon-256.webp" alt="Outnerd" width="40" height="40"></span></div></li>
-    </ol>
-  </div>
-</section>
-
-<section class="nightfall" aria-labelledby="nightH">
-  <div class="inner">
-    <div>
-    <h2 class="disp rv" id="nightH">She does her best work at night.</h2>
-    <p class="rv">Shine your light on her. Then try her game: a one-minute hunt for fireflies in the grass, right here in your browser.</p>
-    <a class="btn rv" href="play/index.html">Play: catch fireflies <span aria-hidden="true">→</span></a>
-    </div>
-    <figure class="torch rv" id="torch">
-      <img src="assets/img/gyra-portrait.webp" srcset="assets/img/gyra-portrait-sm.webp 520w, assets/img/gyra-portrait.webp 880w" sizes="(max-width: 900px) 88vw, 42vw" width="880" height="880" loading="lazy" decoding="async" alt="Screen-print portrait of a black-footed cat in dry grass at night: banded throat, spotted coat, small rounded ears, her eyes shining in torchlight.">
-      <span class="dark" aria-hidden="true"></span>
-      <span class="shine" aria-hidden="true"><i style="left:54.1%;top:31.8%"></i><i style="left:70.1%;top:31.8%"></i></span>
-      <figcaption><span class="fine">Shine your light on her.</span><span class="coarse">Drag to shine your light on her.</span></figcaption>
-    </figure>
-  </div>
-</section>
-
 
 </main>
 
@@ -161,7 +154,7 @@
   <a class="mail rv" href="mailto:hello@gyra.io">hello@gyra.io</a>
   <div class="rv" style="margin-top:20px"><button class="btn bone" type="button" id="copyMail">Copy address</button></div>
   <nav aria-label="Footer">
-    <div><a href="#apps">Games</a><a href="outnerd/index.html">Outnerd</a><a href="stitchwell/index.html">Stitchwell</a><a href="https://joinvuxa.com">Vuxa</a><a href="play/index.html">Play</a><a href="support/index.html">Support</a><a href="privacy/index.html">Privacy</a><a href="terms/index.html">Terms</a><a href="outnerd/built/index.html">Studio notes</a></div>
+    <div><a href="#apps">Games</a><a href="https://joinvuxa.com">Vuxa</a><a href="outnerd/index.html">Outnerd</a><a href="stitchwell/index.html">Stitchwell</a><a href="#play">Play</a><a href="support/index.html">Support</a><a href="privacy/index.html">Privacy</a><a href="terms/index.html">Terms</a><a href="outnerd/built/index.html">Studio notes</a></div>
     <small>© 2026 gyra. Named for the black-footed cat. Made by hand: no cookies, no trackers.</small>
   </nav>
 </footer>
