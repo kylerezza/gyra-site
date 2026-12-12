@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "version": "2026-12-12",
+  "enabled": true,
+  "freeFirstDay": 5,
+  "freePerDay": 2,
+  "bankMax": 4,
+  "blockedIDs": [],
+  "boardOpening": true,
+  "symbolRemap": true
+}
