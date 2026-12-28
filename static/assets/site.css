@@ -428,3 +428,4 @@ main,.foot{position:relative;z-index:1}
 .vpill b{font-weight:900}
 .vpill:hover{transform:translateY(-2px)}
 @media(max-width:760px){.game .hud .stat{background:rgba(10,8,30,.6);padding:6px 12px;border-radius:14px}.vpill{font-size:13px}}
+.also{margin:clamp(24px,3vw,36px) 0 0;font-size:17px;font-weight:600}.also a{text-underline-offset:4px;text-decoration-thickness:2px}
